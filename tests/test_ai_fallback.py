@@ -1,0 +1,149 @@
+"""Exercise provider selection through fake CLIs, never real accounts."""
+import unittest
+
+from _support import IsolatedTestCase, ROOT
+
+
+class FallbackTests(IsolatedTestCase):
+    def setUp(self):
+        super().setUp()
+        result = self.run_command(["git", "init", "-q"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.prompt = self.base / "task prompt.txt"
+        self.prompt.write_text("Complete this isolated test task.\n")
+
+    def fallback(self, chain="claude,codex,grok,antigravity", mode="readonly", surfaces=None, timeout=2):
+        args = [
+            "bash", ROOT / "bin/ai-fallback", "--mode", mode,
+            "--prompt-file", self.prompt, "--chain", chain,
+            "--timeout", str(timeout),
+        ]
+        if surfaces is not None:
+            args.extend(["--surfaces", surfaces])
+        return self.run_command(args)
+
+    def assert_provider(self, result, provider, calls):
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(result.stdout.startswith("AI_FALLBACK provider=" + provider + " "), result.stdout)
+        self.assertEqual([call["cli"] for call in self.calls()], calls)
+
+    def test_first_provider_success_does_not_call_any_other(self):
+        result = self.fallback()
+        self.assert_provider(result, "claude", ["claude"])
+        self.assertIn("attempts=1", result.stdout)
+        self.assertIn(self.prompt.read_text(), self.calls()[0]["prompt"])
+        self.assertIn("READ-ONLY task", self.calls()[0]["prompt"])
+
+    def test_error_exit_moves_to_next_provider(self):
+        self.configure(claude={"exit": 7, "error": "service unavailable"})
+        result = self.fallback()
+        self.assert_provider(result, "codex", ["claude", "codex"])
+        self.assertIn("exit 7", result.stderr)
+
+    def test_zero_exit_quota_message_moves_to_next_provider(self):
+        self.configure(claude={"output": "Usage limit reached; try later.\n"})
+        result = self.fallback()
+        self.assert_provider(result, "codex", ["claude", "codex"])
+        self.assertIn("unavailable message", result.stderr)
+
+    def test_empty_or_whitespace_output_moves_to_next_provider(self):
+        for output in ("", " \n\t"):
+            with self.subTest(output=repr(output)):
+                if self.log.exists():
+                    self.log.unlink()
+                self.configure(claude={"output": output})
+                result = self.fallback()
+                self.assert_provider(result, "codex", ["claude", "codex"])
+                self.assertIn("empty output", result.stderr)
+
+    def test_changes_outside_surfaces_do_not_count_as_implementation(self):
+        self.configure(
+            claude={"writes": {"outside.txt": "outside the allowed surface"}},
+            codex={"writes": {"src/result.txt": "completed"}},
+        )
+        result = self.fallback(mode="implement", surfaces="src")
+        self.assert_provider(result, "codex", ["claude", "codex"])
+        self.assertIn("no file changed inside surfaces", result.stderr)
+        self.assertEqual((self.work / "src/result.txt").read_text(), "completed")
+        for call in self.calls():
+            self.assertIn("Allowed edit surfaces (repository-relative): src", call["prompt"])
+
+    def test_no_changes_anywhere_moves_to_next_provider(self):
+        self.configure(codex={"writes": {"src/result.txt": "completed"}})
+        result = self.fallback(mode="implement", surfaces="src")
+        self.assert_provider(result, "codex", ["claude", "codex"])
+        self.assertIn("no file changed inside surfaces", result.stderr)
+
+    def test_timeout_moves_to_next_provider(self):
+        self.configure(claude={"sleep": 5})
+        result = self.fallback(timeout=1)
+        self.assert_provider(result, "codex", ["claude", "codex"])
+        self.assertIn("timeout after 1s", result.stderr)
+
+    def test_partial_work_is_preserved_and_next_attempt_gets_resume_note(self):
+        self.configure(
+            claude={"writes": {"src/result.txt": "partial\n"}, "exit": 1},
+            codex={"writes": {"src/result.txt": "finished\n"}},
+        )
+        result = self.fallback(mode="implement", surfaces="src")
+        self.assert_provider(result, "codex", ["claude", "codex"])
+        first, second = self.calls()
+        self.assertNotIn("stopped part-way", first["prompt"])
+        self.assertIn("stopped part-way", second["prompt"])
+        self.assertIn("git status", second["prompt"])
+        self.assertEqual((self.work / "src/result.txt").read_text(), "partial\nfinished\n")
+
+    def test_all_providers_exhausted_exits_three(self):
+        self.configure(**{name: {"exit": 1} for name in ("claude", "codex", "grok", "agy")})
+        result = self.fallback()
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        self.assertIn("status=exhausted attempts=4", result.stdout)
+        self.assertEqual([call["cli"] for call in self.calls()], ["claude", "codex", "grok", "agy"])
+
+    def test_exact_model_and_effort_reach_all_four_clis(self):
+        self.configure(**{name: {"exit": 1} for name in ("claude", "codex", "grok", "agy")})
+        result = self.fallback(chain=(
+            "claude:custom-claude@high,codex:custom-codex@medium,"
+            "grok:custom-grok@low,antigravity:custom-agy-high@max"
+        ))
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        calls = {call["cli"]: call for call in self.calls()}
+        self.assertEqual(set(calls), {"claude", "codex", "grok", "agy"})
+        expected = {
+            "claude": ("--model", "custom-claude", "--effort", "high"),
+            "codex": ("-m", "custom-codex", "-c", "model_reasoning_effort=medium"),
+            "grok": ("-m", "custom-grok", "--effort", "low"),
+            "agy": ("--model", "custom-agy-max", None, None),
+        }
+        for cli, (model_flag, model, effort_flag, effort) in expected.items():
+            with self.subTest(cli=cli):
+                args = calls[cli]["args"]
+                self.assertEqual(args[args.index(model_flag) + 1], model)
+                if effort_flag:
+                    self.assertEqual(args[args.index(effort_flag) + 1], effort)
+
+    def test_invalid_chain_entry_exits_two_before_calling_any_cli(self):
+        for entry in ("unknown:model@high", "codex:bad@", "claude:model;evil", "grok:@high"):
+            with self.subTest(entry=entry):
+                result = self.fallback(chain="claude," + entry)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("Usage:", result.stderr)
+                self.assertEqual(self.calls(), [])
+
+    def test_long_readonly_answer_discussing_rate_limits_is_not_an_outage(self):
+        answer = (
+            "Review finding: handle rate limits and HTTP 429 responses. "
+            "The test fixture uses 'quota exceeded' and 'rate_limit_exceeded'. "
+            "Implement bounded retries and document how authentication required errors are handled.\n"
+        ) * 8
+        self.assertGreater(len(answer), 600)
+        self.configure(claude={"output": answer})
+        result = self.fallback()
+        self.assert_provider(result, "claude", ["claude"])
+        self.assertIn(answer, result.stdout)
+        self.assertNotIn("unavailable", result.stderr)
+
+    def test_empty_chain_entry_is_rejected_before_any_cli_is_called(self):
+        result = self.fallback(chain="claude,,codex")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(self.calls(), [])

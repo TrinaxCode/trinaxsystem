@@ -106,6 +106,7 @@ CHAIN_LIST=${CHAIN//,/ }
 # shellcheck disable=SC2086
 set -- $CHAIN_LIST
 [ $# -gt 0 ] || die_usage "empty chain"
+case ",${CHAIN//[[:space:]]/}," in *,,*) die_usage "empty entry in chain '$CHAIN'" ;; esac
 ENTRY_RE='^([a-z]+)(:([A-Za-z0-9][A-Za-z0-9._/-]*)(@([a-z]+))?)?$'
 parse_entry() { # $1 = provider[:model[@effort]]; sets P, M and E
   [[ "$1" =~ $ENTRY_RE ]] || return 1

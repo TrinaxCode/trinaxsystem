@@ -82,7 +82,10 @@ def cmd_report(_args):
     for line in path.read_text().splitlines():
         try:
             row = json.loads(line)
-            groups[(row["role"], row["kind"], row["triple"])].append(row)
+            key = (row["role"], row["kind"], row["triple"])
+            values = {name: row[name] for name in ("result", "first_pass", "corrections", "minutes")}
+            values["corrections"] + values["minutes"] + 0  # TypeError unless both are numbers
+            groups[key].append(values)
         except (json.JSONDecodeError, KeyError, TypeError):
             skipped += 1
     print("role | kind | agent:model@effort | units | done | check passed first time | corrections/unit | median min")
