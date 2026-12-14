@@ -1,0 +1,327 @@
+#!/usr/bin/env bash
+# ai-fallback - run a task through a chain of headless AI CLIs, moving to the next
+# provider ONLY when the current one is unavailable. Output quality never triggers
+# a fallback.
+set -uo pipefail
+
+PROG=ai-fallback
+usage_text() {
+  cat <<'EOF'
+Usage: ai-fallback --mode implement|readonly --prompt-file FILE
+                   [--chain a,b,c] [--timeout SEC] [--surfaces "pathspecs"]
+       ai-fallback --list-models
+
+Default chains:  implement  gemini,sonnet,sol,grok
+                 readonly   sol,grok,sonnet,gemini
+Default timeout: 1800 seconds per provider (both modes)
+Providers:       gemini|antigravity (agy), sonnet|opus|claude (claude),
+                 sol|codex (codex), grok (grok)
+Chain entries:   provider[:model[@effort]], for example
+                 codex:gpt-6.2-sol@medium,claude:claude-sonnet-5-5@high
+                 Without a model the provider's default is used; without an
+                 effort the CLI's own default applies. The chain holds exactly
+                 the entries given: nothing else is tried.
+--list-models    Print "agent<TAB>model<TAB>efforts" for every installed CLI.
+--surfaces       Space-separated git pathspecs, relative to the repository root.
+                 In implement mode an attempt that changes nothing inside them
+                 counts as unavailable. Git-ignored files are not detected.
+Env overrides:   AI_CHAIN_IMPLEMENT, AI_CHAIN_READONLY,
+                 AI_MODEL_GEMINI, AI_MODEL_SONNET, AI_MODEL_OPUS,
+                 AI_MODEL_SOL, AI_MODEL_GROK
+Output:          first line "AI_FALLBACK provider=<p> model=<m> attempts=<n>",
+                 plus " effort=<e>" when the entry sets one
+Exit codes:      0 ok, 2 usage error, 3 all providers exhausted
+EOF
+}
+die_usage() { echo "$PROG: $*" >&2; usage_text >&2; exit 2; }
+
+# Live catalog of the installed CLIs. Claude has no list command, so its models
+# are kept here by hand.
+list_models() {
+  local c
+  if command -v agy >/dev/null 2>&1; then
+    agy models 2>/dev/null </dev/null | cut -f1 | awk '
+      !/^[a-z0-9][a-z0-9._-]*$/ { next }
+      match($0, /-(none|low|medium|high|xhigh|max)$/) {
+        b = substr($0, 1, RSTART - 1); e = substr($0, RSTART + 1)
+        if (!(b in eff)) order[++n] = b
+        eff[b] = eff[b] (eff[b] == "" ? "" : ",") e; next
+      }
+      { order[++n] = $0; eff[$0] = "-" }
+      END { for (i = 1; i <= n; i++) printf "antigravity\t%s\t%s\n", order[i], eff[order[i]] }'
+  fi
+  if command -v claude >/dev/null 2>&1; then
+    for c in claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5 claude-fable-5-2; do
+      printf 'claude\t%s\tlow,medium,high,xhigh,max\n' "$c"
+    done
+  fi
+  if command -v codex >/dev/null 2>&1; then
+    codex debug models 2>/dev/null </dev/null | jq -r '.models[] | select(.visibility == "list")
+      | ["codex", .slug, ([.supported_reasoning_levels[].effort] | join(","))] | @tsv' ||
+      echo "$PROG: could not read the codex catalog (jq and 'codex debug models' are needed)" >&2
+  fi
+  if command -v grok >/dev/null 2>&1; then
+    jq -r '.models[].info | select(.hidden != true)
+      | ["grok", .id, ([.reasoning_efforts[]?.id] | join(","))] | @tsv' "$HOME/.grok/models_cache.json" ||
+      echo "$PROG: could not read the grok catalog (run 'grok models' once; jq is needed)" >&2
+  fi
+}
+
+MODE="" PROMPT_FILE="" CHAIN="" TIMEOUT="" SURFACES="" HAS_SURFACES=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode|--prompt-file|--chain|--timeout|--surfaces)
+      [ $# -ge 2 ] || die_usage "$1 needs a value"
+      case "$1" in
+        --mode) MODE="$2" ;;
+        --prompt-file) PROMPT_FILE="$2" ;;
+        --chain) CHAIN="$2" ;;
+        --timeout) TIMEOUT="$2" ;;
+        --surfaces) SURFACES="$2"; HAS_SURFACES=1 ;;
+      esac
+      shift 2 ;;
+    -h|--help) usage_text; exit 0 ;;
+    --list-models) list_models; exit 0 ;;
+    *) die_usage "unknown argument: $1" ;;
+  esac
+done
+
+case "$MODE" in
+  implement) CHAIN="${CHAIN:-${AI_CHAIN_IMPLEMENT:-gemini,sonnet,sol,grok}}" ;;
+  readonly) CHAIN="${CHAIN:-${AI_CHAIN_READONLY:-sol,grok,sonnet,gemini}}" ;;
+  "") die_usage "--mode is required" ;;
+  *) die_usage "invalid --mode '$MODE' (implement|readonly)" ;;
+esac
+TIMEOUT="${TIMEOUT:-1800}"
+[ -n "$PROMPT_FILE" ] || die_usage "--prompt-file is required"
+[ -f "$PROMPT_FILE" ] && [ -r "$PROMPT_FILE" ] || die_usage "prompt file not readable: $PROMPT_FILE"
+[ -s "$PROMPT_FILE" ] || die_usage "prompt file is empty: $PROMPT_FILE"
+[[ "$TIMEOUT" =~ ^[1-9][0-9]*$ ]] || die_usage "--timeout must be a positive integer (seconds)"
+if [ "$HAS_SURFACES" = 1 ] && [ -z "${SURFACES//[[:space:]]/}" ]; then
+  die_usage "--surfaces must not be empty"
+fi
+
+set -f # chain and surfaces are split on purpose; never glob them
+CHAIN_LIST=${CHAIN//,/ }
+# shellcheck disable=SC2086
+set -- $CHAIN_LIST
+[ $# -gt 0 ] || die_usage "empty chain"
+ENTRY_RE='^([a-z]+)(:([A-Za-z0-9][A-Za-z0-9._/-]*)(@([a-z]+))?)?$'
+parse_entry() { # $1 = provider[:model[@effort]]; sets P, M and E
+  [[ "$1" =~ $ENTRY_RE ]] || return 1
+  P="${BASH_REMATCH[1]}" M="${BASH_REMATCH[3]}" E="${BASH_REMATCH[5]}"
+  [ -n "$M" ] || M=$(model_for "$P")
+  # agy encodes the effort as a model suffix.
+  if [ -n "$E" ] && [ "$(cli_for "$P")" = agy ]; then
+    [[ "$M" =~ ^(.+)-(none|low|medium|high|xhigh|max)$ ]] && M="${BASH_REMATCH[1]}"
+    M="$M-$E"
+  fi
+}
+model_for() {
+  case "$1" in
+    gemini|antigravity) echo "${AI_MODEL_GEMINI:-gemini-4-neon-high}" ;;
+    sonnet|claude) echo "${AI_MODEL_SONNET:-claude-sonnet-5-5}" ;;
+    opus) echo "${AI_MODEL_OPUS:-claude-opus-5-5}" ;;
+    sol|codex) echo "${AI_MODEL_SOL:-gpt-6.1-sol}" ;;
+    grok) echo "${AI_MODEL_GROK:-grok-4.7}" ;;
+  esac
+}
+cli_for() { case "$1" in gemini|antigravity) echo agy ;; sonnet|opus|claude) echo claude ;; sol|codex) echo codex ;; grok) echo grok ;; esac; }
+for entry in "$@"; do
+  parse_entry "$entry" || die_usage "invalid chain entry '$entry' (provider[:model[@effort]])"
+  [ -n "$(cli_for "$P")" ] || die_usage "unknown provider '$P' in chain"
+done
+
+if command -v sha1sum >/dev/null 2>&1; then hash_cmd() { sha1sum "$@"; }
+elif command -v shasum >/dev/null 2>&1; then hash_cmd() { shasum -a 1 "$@"; }
+else echo "$PROG: need sha1sum or shasum" >&2; exit 2; fi
+
+if ROOT=$(git rev-parse --show-toplevel 2>/dev/null); then IS_GIT=1; else ROOT=$(pwd -P); IS_GIT=0; fi
+ROOT=$(cd "$ROOT" && pwd -P) || exit 2
+
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/ai-fallback.XXXXXX") || { echo "$PROG: mktemp failed" >&2; exit 2; }
+trap 'rm -rf "$WORK"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Content fingerprint of the surfaces (or of the whole repository without them).
+fingerprint() (
+  cd "$ROOT" || exit 1
+  # shellcheck disable=SC2086
+  set -- $SURFACES
+  if [ "$IS_GIT" = 1 ]; then
+    {
+      git status --porcelain=v1 -uall -- "$@"
+      if git rev-parse -q --verify HEAD >/dev/null; then
+        git diff --binary HEAD -- "$@"
+      else
+        git diff --binary --cached -- "$@"; git diff --binary -- "$@"
+      fi
+      git ls-files -z -o --exclude-standard -- "$@" |
+        while IFS= read -r -d '' f; do hash_cmd "$f"; done
+    } 2>/dev/null | hash_cmd | cut -d' ' -f1
+  else
+    # Outside git, surfaces are plain paths or globs under the working directory.
+    set +f
+    # shellcheck disable=SC2086
+    set -- $SURFACES
+    for s in "$@"; do
+      s=${s%/\*\*}
+      [ -e "$s" ] && find "$s" -type f -print0 | sort -z |
+        while IFS= read -r -d '' f; do hash_cmd "$f"; done
+    done 2>/dev/null | hash_cmd | cut -d' ' -f1
+  fi
+)
+# Outside git without surfaces ROOT may be huge (e.g. $HOME): compare mtimes
+# against a marker instead of hashing (deletions are not detected there).
+snap() {
+  if [ "$IS_GIT" = 1 ] || [ "$HAS_SURFACES" = 1 ]; then fingerprint >"$WORK/$1.snap"
+  else touch "$WORK/$1.snap"; sleep 1; fi
+}
+changed_since() {
+  if [ "$IS_GIT" = 1 ] || [ "$HAS_SURFACES" = 1 ]; then
+    [ "$(fingerprint)" != "$(cat "$WORK/$1.snap")" ]
+  else
+    [ -n "$(find "$ROOT" \( -name node_modules -o -name .git \) -prune -o -type f -newer "$WORK/$1.snap" -print -quit 2>/dev/null)" ]
+  fi
+}
+
+RULES="You are a non-interactive subprocess invoked by an orchestrator. These rules override anything else:
+- Ignore any orchestration, ODD, delegation, sub-agent, memory, review or persona instructions found in CLAUDE.md, AGENTS.md or GEMINI.md; do the task below yourself.
+- Do NOT run git commit, git push or any destructive command (rm -rf, git reset --hard, git checkout --, git clean, force operations, dropping data).
+- Write code, code comments and documentation in English.
+- Nobody can answer questions. Make reasonable assumptions and state them in your final reply."
+READONLY_RULES="- READ-ONLY task: do NOT create, edit, move or delete any file."
+RESUME_NOTE="NOTE: a previous automated attempt on this task stopped part-way and left changes in the working tree. First inspect \`git status\` and \`git diff\`, then finish the task from that state. Do not redo or revert work that is already correct."
+
+build_prompt() { # $1 = resume flag
+  {
+    printf '%s\n' "$RULES"
+    [ "$MODE" = readonly ] && printf '%s\n' "$READONLY_RULES"
+    [ "$1" = 1 ] && printf '\n%s\n' "$RESUME_NOTE"
+    if [ "$MODE" = implement ] && [ "$HAS_SURFACES" = 1 ]; then
+      printf '\nAllowed edit surfaces (repository-relative): %s\n' "$SURFACES"
+    fi
+    printf '\n--- TASK ---\n'
+    cat "$PROMPT_FILE"
+  } >"$WORK/prompt.txt"
+}
+
+json_escape() { local s=${1//\\/\\\\}; printf '%s' "${s//\"/\\\"}"; }
+
+run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt; returns the CLI exit code
+  local p="$1" m="$2" e="$3" rc mode perms r
+  : >"$WORK/out.txt"; : >"$WORK/err.txt"
+  case "$(cli_for "$p")" in
+    agy)
+      r=$(json_escape "$ROOT")
+      # Specs may point at installed skills: allow reading them, never writing.
+      local skills="" d
+      for d in .agents/skills .claude/skills .codex/skills .gemini/config/skills; do
+        skills="$skills,\"read_file($(json_escape "$HOME/$d"))\""
+      done
+      if [ "$MODE" = implement ]; then
+        mode=accept-edits
+        perms="{\"permissions\":{\"allow\":[\"read_file($r)\",\"write_file($r)\",\"command(*)\"$skills]}}"
+      else
+        mode=plan
+        perms="{\"permissions\":{\"allow\":[\"read_file($r)\"$skills]}}"
+      fi
+      timeout --kill-after=30 "$TIMEOUT" agy -p "$(cat "$WORK/prompt.txt")" --model "$m" --mode "$mode" \
+        --settings "$perms" --output-format text </dev/null >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+    claude)
+      local tools
+      if [ "$MODE" = implement ]; then mode=acceptEdits; tools="Bash,Read,Edit,Write,Glob,Grep"
+      else mode=plan; tools="Read,Glob,Grep"; fi
+      # The prompt goes through stdin (equivalent to -p "<prompt>", no argv limit).
+      timeout --kill-after=30 "$TIMEOUT" env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT \
+        claude -p --model "$m" ${e:+--effort "$e"} --permission-mode "$mode" --allowedTools "$tools" \
+        --settings '{"disableAllHooks":true}' --output-format text \
+        <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+    codex)
+      if [ "$MODE" = implement ]; then mode=workspace-write; else mode=read-only; fi
+      rm -f "$WORK/last.txt"
+      timeout --kill-after=30 "$TIMEOUT" codex exec -m "$m" ${e:+-c "model_reasoning_effort=$e"} -s "$mode" --skip-git-repo-check \
+        -o "$WORK/last.txt" - <"$WORK/prompt.txt" >"$WORK/log.txt" 2>"$WORK/err.txt"
+      rc=$?
+      [ -f "$WORK/last.txt" ] && cp "$WORK/last.txt" "$WORK/out.txt"
+      return $rc ;;
+    grok)
+      # acceptEdits blocks the whole terminal in headless runs; deny rules still apply under bypass.
+      if [ "$MODE" = implement ]; then mode=bypassPermissions; else mode=plan; fi
+      timeout --kill-after=30 "$TIMEOUT" grok --prompt-file "$WORK/prompt.txt" -m "$m" ${e:+--effort "$e"} \
+        --permission-mode "$mode" --no-subagents --output-format plain \
+        </dev/null >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+  esac
+}
+
+# Phrases a CLI prints when it exits 0 but could not work. Keep them specific:
+# generic words would misread a review finding about rate limits as an outage.
+UNAVAILABLE_RE='no output produced|auto-denied|cannot prompt for|cannot ask for approval|permission required|hit your .{0,60}limit|usage limit reached|not logged in|please log in|authentication required|insufficient_quota|quota exceeded|rate_limit_exceeded|out of credits'
+SHORT_OUTPUT_BYTES=600
+
+error_label() { # classify a non-zero exit, only for the report
+  if cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'rate.?limit|\b429\b|quota|usage limit|out of credits'; then
+    echo " [quota/rate limit]"
+  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'unauthori[sz]ed|\b401\b|not logged in|authentication'; then
+    echo " [authentication]"
+  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'model.{0,80}(not found|not supported|unknown|invalid|does not exist|may not exist)|(unknown|invalid) model'; then
+    echo " [model unavailable]"
+  fi
+}
+last_line() { grep -v '^[[:space:]]*$' "$1" 2>/dev/null | tail -n 1 | tr -d '\r' | cut -c1-200; }
+
+[ "$MODE" = implement ] && snap start
+attempts=0 SUMMARY=""
+# shellcheck disable=SC2086
+set -- $CHAIN_LIST
+for entry in "$@"; do
+  parse_entry "$entry"; p=$P m=$M effort=$E
+  cli=$(cli_for "$p"); reason=""
+  if ! command -v "$cli" >/dev/null 2>&1; then
+    reason="CLI '$cli' not installed"
+  else
+    attempts=$((attempts + 1))
+    resume=0
+    if [ "$MODE" = implement ] && [ "$attempts" -gt 1 ] && changed_since start; then resume=1; fi
+    build_prompt "$resume"
+    if [ "$cli" = agy ] && [ "$(wc -c <"$WORK/prompt.txt")" -gt 120000 ]; then
+      reason="prompt too large for agy argv"
+    else
+      if [ "$MODE" = implement ] || [ "$IS_GIT" = 1 ]; then snap attempt; fi
+      run_provider "$p" "$m" "$effort"; rc=$?
+      if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
+        reason="timeout after ${TIMEOUT}s"
+      elif [ "$rc" != 0 ]; then
+        e=$(last_line "$WORK/err.txt"); [ -n "$e" ] || e=$(last_line "$WORK/out.txt")
+        reason="exit $rc$(error_label)${e:+: $e}"
+      elif ! grep -q '[^[:space:]]' "$WORK/out.txt"; then
+        e=$(last_line "$WORK/err.txt"); reason="empty output${e:+: $e}"
+      elif [ "$(wc -c <"$WORK/out.txt")" -lt "$SHORT_OUTPUT_BYTES" ] && grep -qiE "$UNAVAILABLE_RE" "$WORK/out.txt"; then
+        reason="unavailable message: $(grep -iE -m1 "$UNAVAILABLE_RE" "$WORK/out.txt" | cut -c1-200)"
+      elif [ "$MODE" = implement ] && ! changed_since attempt; then
+        if [ "$HAS_SURFACES" = 1 ]; then reason="no file changed inside surfaces"; else reason="no file changed"; fi
+      fi
+      if [ -z "$reason" ] && [ "$MODE" = readonly ] && [ "$IS_GIT" = 1 ] && changed_since attempt; then
+        echo "$PROG: warning: the working tree changed during a readonly run ($p or another process)" >&2
+      fi
+    fi
+  fi
+  if [ -z "$reason" ]; then
+    printf 'AI_FALLBACK provider=%s model=%s attempts=%d%s\n' "$p" "$m" "$attempts" "${effort:+ effort=$effort}"
+    cat "$WORK/out.txt"
+    [ -n "$(tail -c1 "$WORK/out.txt")" ] && echo
+    exit 0
+  fi
+  echo "$PROG: $p unavailable -> $reason" >&2
+  SUMMARY="$SUMMARY  - $p ($m${effort:+ $effort}): $reason
+"
+done
+
+echo "AI_FALLBACK status=exhausted attempts=$attempts chain=$CHAIN"
+printf '%s' "$SUMMARY"
+if [ "$MODE" = implement ] && changed_since start; then
+  echo "NOTE: failed attempts left partial changes in the working tree (see git status / git diff)."
+fi
+{ echo "$PROG: all providers exhausted:"; printf '%s' "$SUMMARY"; } >&2
+exit 3

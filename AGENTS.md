@@ -1,0 +1,23 @@
+# trinaxsystem
+
+A skill that turns whichever AI coding agent the user opened into the lead of a team of agents, plus the script that moves a task to another provider when one is unavailable. Used by developers who already have two or more AI CLIs installed.
+
+## Verification
+
+`make check` runs the linters and the tests. They use fake CLIs and a temporary HOME: they must never call a real provider or touch the real home folder.
+
+## Where things go
+
+- `skills/trinaxsystem/SKILL.md`: the flow. `references/`: what only some branches need. Keep both short: every line costs tokens on every run.
+- `skills/trinaxsystem/scripts/score.py`: saved team and score. Standard library only.
+- `bin/ai-fallback`: the provider chain. Bash and standard tools only.
+- `agents/claude/`: subagents for Claude Code outside Orca.
+- `docs/`: the landing page, static and without a build step.
+
+## Invariants
+
+- The fallback moves on only when a provider is **unavailable**, never because of quality.
+- Only the team the user picked is launched, with that exact model and effort.
+- The number of agents is announced before launching.
+- Writers never commit. The lead verifies and commits.
+- No secrets, personal paths or email addresses in the repository.

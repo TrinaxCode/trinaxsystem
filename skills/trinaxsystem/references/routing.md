@@ -1,0 +1,121 @@
+# Routing
+
+The complete routing rule for who does each unit and where. It applies to every runtime: Claude Code, Codex, Grok, Antigravity, OpenCode, Pi and Copilot.
+
+## Default team
+
+What to recommend in the team question when there is no saved team. Once the user answers, **only their team is used**.
+
+| Agent | Good default for |
+|---|---|
+| `antigravity · gemini-4-neon · high` | interface and normal features |
+| `codex · gpt-6.1-sol · high` | logic, tests, review |
+| `claude · claude-opus-5-5 · high` | high risk, architecture |
+| `grok · grok-4.7 · high` | web research, second review |
+| `claude · claude-haiku-5-5 · low` | exploration |
+
+Drop the agents that are not installed, and recommend only as many as the job needs.
+
+## Assign each task
+
+Apply in order; the first rule that decides wins:
+
+1. **High risk** (authentication, authorization, user data, payments, migrations, concurrency): the strongest model of the team, test-first, one writer at a time on those files.
+2. **Review**: an agent from a different vendor than the one that wrote the code. With a single-vendor team, use another of its models and say that the review is not independent.
+3. **Exploration and research**: the cheapest agent of the team. Read-only, evidence as `path:line` or URL.
+4. **Evidence**: the agent with the best `score.py report` for that kind of task, once it has enough tasks to judge.
+5. **Otherwise** the table above, spreading parallel tasks over different agents so that one quota does not stop them all.
+
+Small, already understood edits and phase P0 stay with you, inline.
+
+The fallbacks of a task are the other agents of the team that could take it, in the same order of preference. For a high-risk task, name only agents you would trust with it.
+
+Every delegated task carries: the spec, `## Allowed edit surfaces`, `## Verification`. Writers never commit; the orchestrator checks the diff against the surfaces, runs the verification and commits, in the worktree where the task was done.
+
+## Delegation backend
+
+Take the first row that matches. The user normally works inside Orca: when neither Orca variable is set, say so together with the team question, so they can reopen the session from Orca before work starts.
+
+| Condition | Backend |
+|---|---|
+| `ORCA_TERMINAL_HANDLE` (Orca terminal) or `ORCA_AGENT_SESSION_ID` (Orca chat) is set, any orchestrator | Orca workers |
+| Claude Code outside Orca | subagents `fallback-implementer`, `implementer`, `explorer`, `codex-reviewer`, `grok-reviewer`, `grok-researcher` |
+| Any other runtime outside Orca | `ai-fallback` from the shell, plus that runtime's own subagents if it has them, plus Judgment Day if the skill exists there |
+
+### Orca workers
+
+Load the `orchestration` skill and follow its lifecycle. Write each spec to a file, then:
+
+```text
+orca orchestration worker-start --environment local --spec-file <task.md> <placement> --agent <agent> --model <model> --effort <effort>
+```
+
+Choose the placement per unit:
+
+| Unit | `<placement>` |
+|---|---|
+| The only writer running, or a read-only worker | `--worktree current` |
+| Two or more writers at once, in a Git project | `--worktree new-child --name <unit> --base-branch "$(git rev-parse HEAD)" --setup run` |
+
+Always pass `--base-branch` with the commit: without it Orca starts from the remote's default branch, and the agent works on old code. Commit your own pending changes first, since a worktree only gets what is committed.
+
+Take agent, model and effort from the assigned triple:
+
+| Triple | Flags |
+|---|---|
+| `codex · gpt-6.2-sol · medium` | `--agent codex --model gpt-6.2-sol --effort medium` |
+| `claude · claude-opus-5-5 · high` | `--agent claude --model claude-opus-5-5 --effort high` |
+| `grok · grok-4.7 · high` | `--agent grok --model grok-4.7 --effort high` |
+| `antigravity · gemini-4-neon · medium` | `--agent antigravity --model gemini-4-neon-medium` (the effort is part of the model id; omit `--effort`) |
+
+- If Orca rejects a model id, check `orca agent models --agent <agent>`.
+- Move to the task's fallback only when the worker does not start or reports that it could not work. After a failed start, read what the command prints before launching anything else.
+- At most about 4 workers at once. Keep edit surfaces disjoint even across worktrees: it is what makes the merges clean. Orca wakes you when they report.
+- Reviews and exploration: workers with a read-only spec.
+
+#### Bring worktree units back
+
+One unit at a time, in the order they finish:
+
+1. In the unit's worktree (path and branch are in the start receipt): check the diff against the surfaces, run `check`, then commit there.
+2. From the feature branch: `git merge --no-ff <unit-branch>`, then run `check` again. Two units can pass alone and fail together. On a conflict, load `resolving-merge-conflicts`.
+3. When that passes, release the worker and remove the worktree: `orca worktree rm --worktree path:<path> --delete-branch`. Leave `--force` out: Orca then refuses while there are uncommitted changes, and keeps the branch if it was not merged. If the receipt says the branch was preserved, find out why before going on.
+
+Keep the worktree of a blocked unit and report it. Discard unmerged work only when the user says so.
+
+### Claude Code subagents
+
+- `fallback-implementer`, `codex-reviewer`, `grok-reviewer`, `grok-researcher`: add a `## Chain` section with the assigned triple and its fallbacks in `ai-fallback` form.
+- `implementer`, `explorer`: only when the triple's agent is `claude`; pass its model and effort to the Agent tool. For another agent, run `ai-fallback` with the triple.
+
+### Shell (`ai-fallback`)
+
+Write the task to a file, then run from the repository root:
+
+```bash
+ai-fallback --mode implement --chain codex:gpt-6.2-sol@medium,claude:claude-sonnet-5-5@high --prompt-file task.md --surfaces "src/feature tests/feature"
+ai-fallback --mode readonly --chain grok:grok-4.7@high --prompt-file review.md
+```
+
+- Always pass `--chain` with the assigned triple and its fallbacks as `agent:model@effort`, in order. Nothing outside the chain is tried.
+- Keep prompt files outside the repository.
+- A run can take up to 30 minutes per provider: run it in the background if your shell limits foreground time, and wait for it to finish.
+- Always pass `--surfaces` for implementation; it is required when several writers share a tree.
+- Output starts with `AI_FALLBACK provider=<p> model=<m> attempts=<n> effort=<e>`; stderr lists skipped providers. Exit 3 means the chain is exhausted: mark the unit blocked and report it.
+
+## Review
+
+1. **Judgment Day** for risky units, when the `judgment-day` skill exists in the runtime: two blind judges on the strongest model of the team, fix only confirmed findings.
+2. **Cross-vendor review**, assigned by the rules above.
+3. Verify every finding against the code before acting on it.
+
+## Web research
+
+Context7 first for library documentation. Then the agent assigned to research. Verify each source before relying on it.
+
+## Failures
+
+- The next provider is used only when the current one is **unavailable**: missing, error exit, timeout, empty output, quota or login message, or nothing changed inside the surfaces. Quality never moves the chain.
+- A failed or exhausted unit never sends the following units to a more expensive model, and never brings in an agent outside the team. Each unit is routed by its own risk.
+- Diagnose a failed unit before retrying it, with a changed spec or a smaller scope. Report it if it stays blocked.
+- Always report which provider did each unit and which were skipped, with the reason.
