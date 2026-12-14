@@ -12,7 +12,7 @@ A skill that turns whichever AI coding agent the user opened into the lead of a 
 - `skills/trinaxsystem/scripts/score.py`: saved team and score. Standard library only.
 - `bin/ai-fallback`: the provider chain. Bash and standard tools only.
 - `agents/claude/`: subagents for Claude Code outside Orca.
-- `docs/`: the landing page, static and without a build step. `docs/index.html` is Spanish and `docs/en/index.html` English: change both, with the texts of `main.js` in its `TEXT` table.
+- `docs/`: the landing page, static and without a build step. `docs/index.html` is Spanish and `docs/en/index.html` English: change both, with the texts of `main.js` in its `TEXT` table. `lang.js` offers the other language and never redirects.
 
 ## Invariants
 
