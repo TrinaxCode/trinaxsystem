@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>One AI agent leads. The others build.</strong><br>
-  Open the coding agent you prefer and type <code>/trinaxsystem</code> with your request. That agent splits the work, asks you which agents to use, hands out the tasks to Claude Code, Codex, Grok and Antigravity, checks the result and makes the commits.
+  Open the coding agent you prefer and type <code>/trinaxsystem</code> with your request. That agent splits the work, asks you which agents to use, hands out the tasks to Claude Code, Codex, Grok, Antigravity and Command Code, checks the result and makes the commits.
 </p>
 
 <h3 align="center"><a href="#install">Install</a> &nbsp;|&nbsp; <a href="https://trinaxcode.github.io/trinaxsystem/en/">Project page</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/OOWUQ5Q3-y8">37-second video</a></h3>
@@ -73,6 +73,7 @@ The story of an AI that said “done” when it was not, and the other one that 
 - **Says the number before launching.** If it changes along the way, it tells you.
 - **You pick the agents; it assigns.** With the exact model and effort. It never uses one you did not pick.
 - **If an agent is unavailable, another takes over.** Quota, expired login, timeout or an empty answer. Low quality does not move a task: it goes back with corrections.
+- **Looks after your quotas.** Before assigning, it checks how much each agent has left. One that is running out gets light tasks or none, and the heavy work goes to the agents with room.
 - **The review comes from another vendor.** Whoever wrote the code does not approve it. With a single-vendor team, another of its models reviews and it tells you the review is not independent.
 - **One `check` command decides.** If the project has none, it creates one before starting.
 - **Learns from your projects.** It records locally how each agent did and uses that to assign better.
@@ -106,7 +107,7 @@ It uses the Git Bash that comes with Git for Windows; you need neither WSL nor a
 
 ### Everywhere
 
-You need at least one of these CLIs with your own account: Claude Code, Codex, Grok or Antigravity.
+You need at least one of these CLIs with your own account: Claude Code, Codex, Grok, Antigravity or Command Code. Command Code gives you DeepSeek and other open models; the catalog says which plan each one needs.
 
 Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
 
@@ -114,7 +115,7 @@ Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
 
 **The agents that write code run commands on your computer without asking.** That is what lets them work alone, and it is also the main risk:
 
-- Codex is limited to the project folder. Claude, Grok and Antigravity are **not**, and Claude runs with its hooks disabled.
+- Codex is limited to the project folder. Claude, Grok, Antigravity and Command Code are **not**, and Claude runs with its hooks disabled.
 - Malicious text inside a repository, a web page or a dependency could make them run something.
 - Their instructions forbid commits, pushes and deletions, but an instruction is not a technical barrier.
 

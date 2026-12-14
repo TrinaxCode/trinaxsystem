@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>Un agente de IA dirige. Los demás construyen.</strong><br>
-  Abre el agente de código que prefieras y escribe <code>/trinaxsystem</code> con tu pedido. Ese agente divide el trabajo, te pregunta qué agentes usar, reparte las tareas entre Claude Code, Codex, Grok y Antigravity, revisa el resultado y hace los commits.
+  Abre el agente de código que prefieras y escribe <code>/trinaxsystem</code> con tu pedido. Ese agente divide el trabajo, te pregunta qué agentes usar, reparte las tareas entre Claude Code, Codex, Grok, Antigravity y Command Code, revisa el resultado y hace los commits.
 </p>
 
 <h3 align="center"><a href="#instalación">Instalar</a> &nbsp;|&nbsp; <a href="https://trinaxcode.github.io/trinaxsystem/">Página del proyecto</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/QK8t1lVTyIo">Video de 36 segundos</a></h3>
@@ -73,6 +73,7 @@ La historia de una IA que dijo «listo» sin que fuera cierto, y de la otra que 
 - **Te dice el número antes de lanzar.** Si cambia durante el trabajo, te avisa.
 - **Tú eliges los agentes; él asigna.** Con modelo y esfuerzo exactos. Nunca usa uno que no elegiste.
 - **Si un agente no responde, otro retoma.** Por cuota, sesión vencida, tiempo agotado o respuesta vacía. La mala calidad no cambia de agente: se corrige.
+- **Cuida tus cuotas.** Antes de asignar mira cuánto le queda a cada agente. El que está por agotarse recibe tareas livianas o ninguna, y lo pesado va a quien tiene margen.
 - **Revisa uno de otro proveedor.** Quien escribió el código no lo aprueba. Si tu equipo tiene un solo proveedor, revisa otro de sus modelos y te avisa que no es independiente.
 - **Un solo comando `check` decide.** Si el proyecto no lo tiene, lo crea antes de empezar.
 - **Aprende de tus proyectos.** Guarda en tu equipo cómo le fue a cada agente y lo usa para asignar mejor.
@@ -106,7 +107,7 @@ Usa el Git Bash que viene con Git para Windows; no necesitas WSL ni permisos de 
 
 ### En todos
 
-Necesitas al menos uno de estos programas, con tu propia cuenta: Claude Code, Codex, Grok o Antigravity.
+Necesitas al menos uno de estos programas, con tu propia cuenta: Claude Code, Codex, Grok, Antigravity o Command Code. Con Command Code puedes usar DeepSeek y otros modelos abiertos; el catálogo indica qué plan necesita cada uno.
 
 El instalador guarda en `~/.trinaxsystem-backup/` todo lo que reemplaza.
 
@@ -114,7 +115,7 @@ El instalador guarda en `~/.trinaxsystem-backup/` todo lo que reemplaza.
 
 **Los agentes que escriben código ejecutan comandos en tu computadora sin pedirte permiso.** Es lo que les permite trabajar solos, y también el mayor riesgo:
 
-- Codex corre limitado a la carpeta del proyecto. Claude, Grok y Antigravity **no** tienen ese límite, y Claude corre con sus hooks desactivados.
+- Codex corre limitado a la carpeta del proyecto. Claude, Grok, Antigravity y Command Code **no** tienen ese límite, y Claude corre con sus hooks desactivados.
 - Un texto malicioso dentro de un repositorio, una página o una dependencia podría hacerles ejecutar algo.
 - Las instrucciones les prohíben hacer commits, push y borrados, pero una instrucción no es una barrera técnica.
 
