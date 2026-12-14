@@ -4,7 +4,31 @@
 
 Open the coding agent you prefer (Claude Code, Codex, Grok, Antigravity...), type `/trinaxsystem` with your request, and that agent becomes the lead: it splits the work, tells you how many agents it will launch, asks which ones to use, assigns the tasks, verifies the result and commits.
 
-[Website and 38-second video, in Spanish](https://trinaxcode.github.io/trinaxsystem/) | [Versión en español](README.md)
+[Website and 37-second video](https://trinaxcode.github.io/trinaxsystem/en/) | [Versión en español](README.md)
+
+## What it looks like
+
+```text
+You:  /trinaxsystem build a landing page for my café
+
+Lead: I will launch 3 agents: 2 to build and 1 to review; at most 2 at a time.
+      1. Page and styles
+      2. Booking form with tests
+      3. Code review
+      Which agents do I use?
+      - antigravity · gemini-4-neon · high
+      - codex · gpt-6.1-sol · high
+      - grok · grok-4.7 · high
+
+You:  all three
+
+Lead: | Task   | Agent       | Why                     | If it does not answer |
+      | Page   | antigravity | interface               | codex                 |
+      | Form   | codex       | logic and tests         | antigravity           |
+      | Review | grok        | did not write the code  | codex                 |
+```
+
+This is an example. It offers the models you have installed at that moment.
 
 ## What it does
 
@@ -67,6 +91,16 @@ Each agent spends the quota of **your** plans. Three agents use more than one. F
 Inside [Orca](https://github.com/stablyai/orca), each parallel task works in its own worktree and the lead merges them one at a time. Outside Orca it uses `ai-fallback`, included here, and the agents share the folder without touching the same files.
 
 It integrates, when present, with Orca's `orchestration` skill and the `judgment-day` skill from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai). They are not part of this repository.
+
+## What is inside
+
+| Path | What it is |
+|---|---|
+| `skills/trinaxsystem/` | The skill: the flow, the assignment rules and the score |
+| `bin/ai-fallback` | Hands a task to the next agent when one is unavailable |
+| `agents/claude/` | Subagents for Claude Code outside Orca |
+| `docs/` | The website, in Spanish and English |
+| `tests/` | Tests with fake agents: they spend no quota |
 
 ## Development
 

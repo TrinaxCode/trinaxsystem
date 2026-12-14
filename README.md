@@ -4,7 +4,7 @@
 
 Abre el agente de código que prefieras (Claude Code, Codex, Grok, Antigravity...), escribe `/trinaxsystem` con tu pedido y ese agente se convierte en el director: divide el trabajo, te dice cuántos agentes va a lanzar, te pregunta cuáles usar, reparte las tareas, verifica el resultado y hace los commits.
 
-[Página y video de 38 segundos](https://trinaxcode.github.io/trinaxsystem/) | [English version](README.en.md)
+[Página y video de 36 segundos](https://trinaxcode.github.io/trinaxsystem/) | [English version](README.en.md)
 
 ## Cómo se ve
 
@@ -99,7 +99,7 @@ Se integra, si las tienes, con las skills `orchestration` de Orca y `judgment-da
 | `skills/trinaxsystem/` | La skill: el flujo, las reglas de reparto y el marcador |
 | `bin/ai-fallback` | Pasa una tarea al siguiente agente cuando uno no está disponible |
 | `agents/claude/` | Subagentes para Claude Code fuera de Orca |
-| `docs/` | La página del proyecto |
+| `docs/` | La página del proyecto, en español e inglés |
 | `tests/` | Pruebas con agentes simulados: no gastan cuota |
 
 `make check` corre todas las verificaciones en Linux y macOS. `tests/windows.ps1` prueba Windows. GitHub Actions corre ambas en cada cambio, siempre con agentes simulados.
