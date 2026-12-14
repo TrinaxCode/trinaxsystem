@@ -28,18 +28,19 @@ Run these; `scripts/` is in this skill's folder (on Windows, run its `.py` files
 - `ai-fallback --list-models`: the agents, exact model ids and efforts available now. Offer only those.
 - `scripts/score.py team`: the last team the user confirmed.
 - `scripts/score.py report`: how each agent did on past tasks.
+- `scripts/quota.py`: how much quota each agent has left. It takes about 10 seconds and spends none.
 
 Then send one message that has, in this order:
 
 1. The count, as its first line: **"I will launch N agents: X to build, Y to review, Z to explore; at most M at once."** Say "about N" while the plan can still change it. When the job is small enough to do alone, say 0 and why.
 2. The task list, one line each.
-3. One question: which agents to use. Each is an exact triple such as `codex · gpt-6.2-sol · medium`, and the user can pick several. Recommend the saved team when all of it is available; otherwise the default team in routing. Use the runtime's question tool with multiple choice, or numbered plain text. Say that they can type any other triple.
+3. One question: which agents to use. Each is an exact triple such as `codex · gpt-6.2-sol · medium`, and the user can pick several. Recommend the saved team when all of it is available; otherwise the default team in routing. Next to each agent show what it has left in its tightest window, and do not recommend one that is `LOW`: say when it resets. Use the runtime's question tool with multiple choice, or numbered plain text. Say that they can type any other triple.
 
 Wait for the answer. Resolve shorthand against the catalog ("sol 6.2 en medio" is `codex · gpt-6.2-sol · medium`). Ask again only about a triple that is ambiguous or not in the catalog. Agents the user already named when invoking the skill count as the answer: still say the number.
 
 ### 3. Assign
 
-Give every task to one agent of the team with the rules in routing, and show the result before launching:
+Give every task to one agent of the team with the rules in routing, its quota included, and show the result before launching:
 
 | Task | Agent | Why this one | If it is unavailable |
 |---|---|---|---|

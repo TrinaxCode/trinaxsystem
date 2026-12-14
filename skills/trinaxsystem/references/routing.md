@@ -13,15 +13,40 @@ What to recommend in the team question when there is no saved team. Once the use
 | `claude · claude-opus-5-5 · high` | high risk, architecture |
 | `grok · grok-4.7 · high` | web research, second review |
 | `claude · claude-haiku-5-5 · low` | exploration |
+| `command-code · deepseek/deepseek-v4.1-flash · high` | well-specified logic, tests and docs; extra review at almost no cost |
 
 Drop the agents that are not installed, and recommend only as many as the job needs.
 
+**Command Code** sells models of many vendors under one plan, so its triples need two checks:
+
+- **Plan.** The catalog ends each of its lines with the lowest plan that includes the model (`plan:go` is the cheapest). Recommend only `plan:go` models unless the user says they have a higher plan.
+- **Limits.** Usage is capped in money per 5 hours, week and month, so the price of the model decides how much work fits. On Go, DeepSeek V4.1 Flash allows about 7,700 requests per 5 hours and Kimi K3.1 Pro about 130, which one or two tasks can use up. Recommend DeepSeek V4.1 Flash, or its newer version when the catalog has one; give an expensive model a single hard task, with a fallback.
+
+## Quota
+
+`scripts/quota.py` shows how much each agent has left and a status taken from its tightest window. Weigh every task before assigning it: **heavy** is a feature, many files, high risk or probable corrections; **light** is one or two files, docs, a few tests, a short review or exploration.
+
+| Status | What to give it |
+|---|---|
+| `ok` | Any task |
+| `tight` | Light tasks, one at a time |
+| `LOW` | Nothing while another agent of the team can do it; at most one light task, with a fallback |
+| `unknown` | Any task, always with a fallback; say that its quota could not be read |
+
+- Between agents that suit a heavy task equally, choose the one with more left. Put `LOW` agents last among the fallbacks.
+- When the tight window is the 5-hour one and it resets soon, schedule the task after the reset instead of giving it away.
+- You spend the quota of the agent you run on. Keep enough of it to direct, check and commit until the end: when it is not `ok`, delegate the heavy work to the others.
+- Quota decides who, never how well: a high-risk task goes to the next strongest model with quota, and a review still comes from another vendor. When the only suitable agents are `LOW`, tell the user when they reset and ask whether to wait or to add another agent.
+- Read it again before each phase and before launching a heavy task (`scripts/quota.py codex grok` reads only those). Tell the user when it changes an assignment.
+
+It needs network access and, for Grok and Command Code, a terminal: a sandboxed shell or Windows gives `unknown` for them.
+
 ## Assign each task
 
-Apply in order; the first rule that decides wins:
+Leave out the agents whose quota does not fit the task. Then apply in order; the first rule that decides wins:
 
 1. **High risk** (authentication, authorization, user data, payments, migrations, concurrency): the strongest model of the team, test-first, one writer at a time on those files.
-2. **Review**: an agent from a different vendor than the one that wrote the code. With a single-vendor team, use another of its models and say that the review is not independent.
+2. **Review**: an agent from a different vendor than the one that wrote the code. In Command Code the vendor is the maker of the model (`deepseek/...`), not Command Code. With a single-vendor team, use another of its models and say that the review is not independent.
 3. **Exploration and research**: the cheapest agent of the team. Read-only, evidence as `path:line` or URL.
 4. **Evidence**: the agent with the best `score.py report` for that kind of task, once it has enough tasks to judge.
 5. **Otherwise** the table above, spreading parallel tasks over different agents so that one quota does not stop them all.
@@ -68,6 +93,7 @@ Take agent, model and effort from the assigned triple:
 | `grok · grok-4.7 · high` | `--agent grok --model grok-4.7 --effort high` |
 | `antigravity · gemini-4-neon · medium` | `--agent antigravity --model gemini-4-neon-medium` (the effort is part of the model id; omit `--effort`) |
 
+- **`command-code` is not launched as an Orca worker**: Orca cannot set its model or effort. Run it with `ai-fallback` (see Shell below) from your own shell, in the background, with the triple and its fallbacks in `--chain`. When another writer runs at the same time, give it its own worktree first, run `ai-fallback` from that folder, and bring it back like any other unit: `orca worktree create --name <unit> --base-branch "$(git rev-parse HEAD)" --setup run --json`.
 - If Orca rejects a model id, check `orca agent models --agent <agent>`.
 - Move to the task's fallback only when the worker does not start or reports that it could not work. After a failed start, read what the command prints before launching anything else.
 - At most about 4 workers at once. Keep edit surfaces disjoint even across worktrees: it is what makes the merges clean. Orca wakes you when they report.
