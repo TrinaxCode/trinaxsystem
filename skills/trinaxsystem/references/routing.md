@@ -99,6 +99,7 @@ ai-fallback --mode readonly --chain grok:grok-4.7@high --prompt-file review.md
 
 - Always pass `--chain` with the assigned triple and its fallbacks as `agent:model@effort`, in order. Nothing outside the chain is tried.
 - Keep prompt files outside the repository.
+- From PowerShell or cmd on Windows, keep `"`, `&`, `|`, `<`, `>`, `^` and `%` out of the arguments, because cmd would interpret them. Free text goes in the prompt file.
 - A run can take up to 30 minutes per provider: run it in the background if your shell limits foreground time, and wait for it to finish.
 - Always pass `--surfaces` for implementation; it is required when several writers share a tree.
 - Output starts with `AI_FALLBACK provider=<p> model=<m> attempts=<n>`, plus `effort=<e>` when the triple sets one; stderr lists skipped providers. Exit 3 means the chain is exhausted: mark the unit blocked and report it.

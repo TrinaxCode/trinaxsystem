@@ -61,7 +61,7 @@ class IsolatedTestCase(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="trinaxsystem-tests-")
         self.addCleanup(self.temp.cleanup)
-        self.base = Path(self.temp.name)
+        self.base = Path(self.temp.name).resolve()  # macOS temp folders are behind a link
         self.home = self.base / "home with spaces"
         self.home.mkdir()
         self.fake_bin = self.base / "fake bin"
