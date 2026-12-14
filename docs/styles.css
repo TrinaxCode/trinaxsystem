@@ -166,6 +166,10 @@ h1 span:nth-child(4) { animation-delay: 0.27s; }
 .notes p { margin-top: 0.5rem; max-width: 36rem; }
 .warn h3 { color: var(--amber); }
 
+.faq { background: var(--paper); color: var(--night); padding-block: clamp(4rem, 9vw, 8rem); }
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+.answers p { margin-top: 0.6rem; max-width: 36rem; }
+
 footer { overflow: hidden; padding-top: 3rem; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
 .foot a { display: inline-block; padding-block: 0.6rem; }

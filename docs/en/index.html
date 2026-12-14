@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>trinaxsystem: one agent leads, the others build</title>
-  <meta name="description" content="Open source skill that turns your coding agent into the lead of a team: it splits work between Claude Code, Codex, Grok and Antigravity, keeps going when one fails and reviews before the commit. Windows, macOS and Linux.">
+  <title>trinaxsystem: run Claude Code, Codex and Grok as one team</title>
+  <meta name="description" content="Free, open source skill to orchestrate multiple AI coding agents: Claude Code, Codex, Grok and Antigravity. One leads, the others build, a rival reviews.">
   <meta name="theme-color" content="#0F0D29">
   <link rel="canonical" href="https://trinaxcode.github.io/trinaxsystem/en/">
   <link rel="alternate" hreflang="es" href="https://trinaxcode.github.io/trinaxsystem/">
@@ -29,6 +29,61 @@
   <link rel="stylesheet" href="../styles.css">
   <script src="../lang.js"></script>
   <script src="../main.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://trinaxcode.github.io/trinaxsystem/#site",
+      "name": "trinaxsystem",
+      "url": "https://trinaxcode.github.io/trinaxsystem/",
+      "inLanguage": [
+        "es",
+        "en"
+      ],
+      "publisher": {
+        "@type": "Organization",
+        "name": "TrinaxCode",
+        "url": "https://trinaxcode.com"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://trinaxcode.github.io/trinaxsystem/#app",
+      "name": "trinaxsystem",
+      "description": "Free, open source skill to orchestrate multiple AI coding agents: Claude Code, Codex, Grok and Antigravity. One leads, the others build, a rival reviews.",
+      "url": "https://trinaxcode.github.io/trinaxsystem/en/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "isAccessibleForFree": true,
+      "license": "https://github.com/TrinaxCode/trinaxsystem/blob/main/LICENSE",
+      "downloadUrl": "https://github.com/TrinaxCode/trinaxsystem",
+      "sameAs": "https://github.com/TrinaxCode/trinaxsystem",
+      "author": {
+        "@type": "Organization",
+        "name": "TrinaxCode",
+        "url": "https://trinaxcode.com"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "VideoObject",
+      "name": "My AI lied to me and another AI caught it",
+      "description": "How trinaxsystem works: one AI agent leads, splits the tasks between Claude Code, Codex, Grok and Antigravity, and another vendor reviews the code.",
+      "thumbnailUrl": "https://trinaxcode.github.io/trinaxsystem/media/poster-en.jpg",
+      "contentUrl": "https://trinaxcode.github.io/trinaxsystem/media/trinaxsystem-en.mp4",
+      "uploadDate": "2026-12-14T02:31:00Z",
+      "duration": "PT37S",
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -178,6 +233,19 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><but
         <div class="notes">
           <div class="warn"><h3>Before you install</h3><p>The agents that write code run commands on your computer without asking. Use it on projects you trust and read the <a href="https://github.com/TrinaxCode/trinaxsystem/blob/main/README.en.md#read-this-first-security">security section of the README</a>.</p></div>
           <div><h3>Use your own accounts</h3><p>You need at least one: Claude Code, Codex, Grok or Antigravity. trinaxsystem is free, but each agent spends the quota of your plan.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="faq" aria-labelledby="faq-titulo">
+      <div class="wrap">
+        <h2 id="faq-titulo">Frequently asked questions</h2>
+        <div class="answers">
+          <div><h3>What is trinaxsystem?</h3><p>An open source skill to orchestrate AI coding agents. The agent you open becomes the lead of the others: Claude Code, Codex, Grok and Antigravity.</p></div>
+          <div><h3>Do I need all four agents?</h3><p>No. It works with one. For another agent to take over, or for a different company to review the code, you need at least two.</p></div>
+          <div><h3>How is it different from Claude Code agent teams?</h3><p>Claude Code agent teams coordinate several Claude sessions. trinaxsystem combines agents from different vendors, and whoever writes the code is not the one who approves it.</p></div>
+          <div><h3>What happens when an agent runs out of quota?</h3><p>The standby that was already assigned gets the task and continues from the files that were left. Only agents you picked can step in.</p></div>
+          <div><h3>Does it send my code to its own server?</h3><p>No, trinaxsystem has no server. Your code only reaches the vendors of the agents you pick, the same as when you use them separately.</p></div>
+          <div><h3>When should I not use it?</h3><p>For small changes. Launching three agents spends more quota than using one. It pays off when the work has several independent parts.</p></div>
         </div>
       </div>
     </section>

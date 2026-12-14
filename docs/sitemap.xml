@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://trinaxcode.github.io/trinaxsystem/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://trinaxcode.github.io/trinaxsystem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trinaxcode.github.io/trinaxsystem/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trinaxcode.github.io/trinaxsystem/"/>
+  </url>
+  <url>
+    <loc>https://trinaxcode.github.io/trinaxsystem/en/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://trinaxcode.github.io/trinaxsystem/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://trinaxcode.github.io/trinaxsystem/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trinaxcode.github.io/trinaxsystem/"/>
+  </url>
+</urlset>

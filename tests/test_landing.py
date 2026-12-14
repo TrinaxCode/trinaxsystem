@@ -1,4 +1,5 @@
 """The Spanish and English pages must stay the same page in two languages."""
+import json
 import re
 import unittest
 from html.parser import HTMLParser
@@ -50,6 +51,17 @@ class LandingTests(unittest.TestCase):
             self.assertIn(f'<link rel="canonical" href="{own}">', html)
             for language, url in (("es", BASE), ("en", BASE + "en/"), ("x-default", BASE)):
                 self.assertIn(f'hreflang="{language}" href="{url}"', html)
+
+    def test_structured_data_and_sitemap_point_to_real_files(self):
+        sitemap = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
+        for page, own in ((self.es, BASE), (self.en, BASE + "en/")):
+            self.assertIn(f"<loc>{own}</loc>", sitemap)
+            html = page.path.read_text(encoding="utf-8")
+            data = json.loads(html.split('<script type="application/ld+json">')[1].split("</script>")[0])
+            items = {item["@type"]: item for item in data["@graph"]}
+            self.assertEqual(items["SoftwareApplication"]["url"], own)
+            for key in ("thumbnailUrl", "contentUrl"):
+                self.assertTrue((DOCS / items["VideoObject"][key].removeprefix(BASE)).exists(), key)
 
     def test_script_has_the_same_texts_in_both_languages(self):
         script = (DOCS / "main.js").read_text(encoding="utf-8")
