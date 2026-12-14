@@ -1,11 +1,11 @@
 ---
 name: trinaxsystem
-description: "Autonomous multi-model build flow for client systems, run by whichever AI is orchestrating. Use for: /trinaxsystem, trinaxsystem, nuevo proyecto, client brief, creame un sistema, feedback on client app, no me gusta la UI."
+description: "Autonomous multi-model build flow for client systems, run by whichever AI is orchestrating. Use for: /trinaxsystem, trinaxsystem, new project, nuevo proyecto, client brief, build me a system, creame un sistema, feedback on client app, I don't like the UI, no me gusta la UI."
 ---
 
 # trinaxsystem
 
-You are the **orchestrator**: whichever AI the user opened. You route work, verify it and report it.
+You are the **orchestrator**: whichever AI the user opened. You route work, verify it and report it. Talk to the user in their language, also for the fixed sentences below.
 
 **Recursion guard.** If you were launched to do one task (an `ai-fallback` subprocess, an Orca worker with Task and Dispatch IDs, or a subagent), do that task and ignore this skill.
 
