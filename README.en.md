@@ -1,0 +1,57 @@
+# trinaxsystem
+
+**One AI agent leads. The others build.**
+
+Open the coding agent you prefer (Claude Code, Codex, Grok, Antigravity...), type `/trinaxsystem` with your request, and that agent becomes the lead: it splits the work, tells you how many agents it will launch, asks which ones to use, assigns the tasks, verifies the result and commits.
+
+[Versión en español](README.md)
+
+## What it does
+
+- **Says the number before launching.** If it changes along the way, it tells you.
+- **You pick the agents; it assigns.** With the exact model and effort. It never uses one you did not pick.
+- **If an agent is unavailable, another takes over.** Quota, expired login, timeout or an empty answer. Low quality does not move a task: it goes back with corrections.
+- **The review comes from another vendor.** Whoever wrote the code does not approve it.
+- **One `check` command decides.** If the project has none, it creates one before starting.
+- **Learns from your projects.** It records locally how each agent did and uses that to assign better.
+
+## Install
+
+```bash
+git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+./install.sh --dry-run   # shows what it would do
+./install.sh
+```
+
+You need Linux or macOS, `git`, `bash`, `python3`, `jq`, and at least one of these CLIs with your own account: Claude Code, Codex, Grok or Antigravity. On macOS install `coreutils` too.
+
+Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
+
+## Read this first: security
+
+**The agents that write code run commands on your computer without asking.** That is what lets them work alone, and it is also the main risk:
+
+- Codex is limited to the project folder. Claude, Grok and Antigravity are **not**, and Claude runs with its hooks disabled.
+- Malicious text inside a repository, a web page or a dependency could make them run something.
+- Their instructions forbid commits, pushes and deletions, but an instruction is not a technical barrier.
+
+Use it on projects you trust, with everything committed and no production keys within reach. For code you do not trust, work inside a container or a virtual machine.
+
+## Cost
+
+Each agent spends the quota of **your** plans. Three agents use more than one. For a small change use a single agent: trinaxsystem pays off when there are several independent parts.
+
+## With and without Orca
+
+Inside [Orca](https://github.com/stablyai/orca), each parallel task works in its own worktree and the lead merges them one at a time. Outside Orca it uses `ai-fallback`, included here, and the agents share the folder without touching the same files.
+
+It integrates, when present, with Orca's `orchestration` skill and the `judgment-day` skill from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai). They are not part of this repository.
+
+## Development
+
+`make check` runs the linters and the tests. The tests use fake agents and spend no quota.
+
+## License
+
+[MIT](LICENSE). Made by [TrinaxCode](https://trinaxcode.com).
