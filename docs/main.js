@@ -5,6 +5,42 @@
   const root = document.documentElement;
   root.classList.add('js');
 
+  const TEXT = {
+    es: {
+      pause: 'Pausar movimiento',
+      resume: 'Activar movimiento',
+      doneAfterFall: (agent) => `Listo. ${agent} se cayó y nadie tuvo que empezar de cero.`,
+      done: 'Listo. Nadie falló esta vez. Tócalo de nuevo y tumba a uno.',
+      reviewing: 'Grok revisa lo que escribieron los otros dos.',
+      building: 'Antigravity y Codex construyen a la vez. Tumba a uno.',
+      noQuota: 'Sin cuota',
+      takeover: (agent, task) => `${agent} se quedó sin cuota. Claude retoma ${task} desde ahí.`,
+      installWindows: 'Instalar en Windows',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      copiedStatus: 'Comandos copiados.',
+      selected: 'Seleccionado',
+      selectedStatus: 'No se pudo copiar. Los comandos quedaron seleccionados.',
+    },
+    en: {
+      pause: 'Pause motion',
+      resume: 'Resume motion',
+      doneAfterFall: (agent) => `Done. ${agent} went down and nobody had to start over.`,
+      done: 'Done. Nobody failed this time. Play it again and knock one out.',
+      reviewing: 'Grok reviews what the other two wrote.',
+      building: 'Antigravity and Codex build at the same time. Knock one out.',
+      noQuota: 'No quota',
+      takeover: (agent, task) => `${agent} ran out of quota. Claude picks up ${task} from there.`,
+      installWindows: 'Install on Windows',
+      copy: 'Copy',
+      copied: 'Copied',
+      copiedStatus: 'Commands copied.',
+      selected: 'Selected',
+      selectedStatus: 'Could not copy. The commands are selected.',
+    },
+  };
+  const text = TEXT[root.lang] || TEXT.es;
+
   /* One switch for everything that moves on its own. */
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let moving = !reduced.matches;
@@ -13,7 +49,7 @@
   const setMotion = (on) => {
     moving = on;
     root.classList.toggle('still', !on);
-    $('motion').textContent = on ? 'Pausar movimiento' : 'Activar movimiento';
+    $('motion').textContent = on ? text.pause : text.resume;
     listeners.forEach((fn) => fn(on));
   };
   $('motion').hidden = false;
@@ -158,6 +194,7 @@
     const video = $('film');
     const sound = $('sound');
     const items = [...$('chapters').children];
+    const lastEnd = Number($('chapters').dataset.end);
     const from = items.map((item) => Number(item.dataset.from));
     let chosen = false; // the visitor took control: stop automatic playback
     let automatic = false;
@@ -190,7 +227,7 @@
     const follow = () => {
       const time = video.currentTime;
       items.forEach((item, index) => {
-        const end = from[index + 1] ?? 28.7;
+        const end = from[index + 1] ?? lastEnd;
         const done = Math.min(1, Math.max(0, (time - from[index]) / (end - from[index])));
         item.style.setProperty('--done', done.toFixed(3));
       });
@@ -264,9 +301,9 @@
       }
       knock.disabled = Boolean(fallen) || position >= notes[0].end;
       if (position >= 1) {
-        say(fallen ? `Listo. ${fallen.agent} se cayó y nadie tuvo que empezar de cero.` : 'Listo. Nadie falló esta vez. Tócalo de nuevo y tumba a uno.');
+        say(fallen ? text.doneAfterFall(fallen.agent) : text.done);
       } else if (!fallen) {
-        say(position >= review.start ? 'Grok revisa lo que escribieron los otros dos.' : 'Antigravity y Codex construyen a la vez. Tumba a uno.');
+        say(position >= review.start ? text.reviewing : text.building);
       }
     };
 
@@ -280,7 +317,7 @@
       note.element.classList.add('dead');
       const tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = 'Sin cuota';
+      tag.textContent = text.noQuota;
       tag.style.left = `${note.end * 100}%`;
       if (note.end > 0.82) { tag.style.left = 'auto'; tag.style.right = `${(1 - note.start) * 100 + 2}%`; }
       note.element.parentElement.append(tag);
@@ -296,7 +333,7 @@
         review.start = Math.max(review.start, standIn.end + 0.02);
         place(review);
       }
-      say(`${note.agent} se quedó sin cuota. Claude retoma ${note.task} desde ahí.`);
+      say(text.takeover(note.agent, note.task));
       render();
     };
 
@@ -400,7 +437,7 @@
     const platform = navigator.userAgentData?.platform || navigator.platform || '';
     const windows = /^win/i.test(platform);
     select(windows ? 1 : 0);
-    if (windows) $('hero-install').textContent = 'Instalar en Windows';
+    if (windows) $('hero-install').textContent = text.installWindows;
 
     document.querySelectorAll('.copy').forEach((button) => {
       button.hidden = false;
@@ -408,14 +445,14 @@
         const code = button.parentElement.querySelector('code');
         try {
           await navigator.clipboard.writeText(code.textContent);
-          button.textContent = 'Copiado';
-          $('copy-status').textContent = 'Comandos copiados.';
+          button.textContent = text.copied;
+          $('copy-status').textContent = text.copiedStatus;
         } catch {
           getSelection().selectAllChildren(code);
-          button.textContent = 'Seleccionado';
-          $('copy-status').textContent = 'No se pudo copiar. Los comandos quedaron seleccionados.';
+          button.textContent = text.selected;
+          $('copy-status').textContent = text.selectedStatus;
         }
-        setTimeout(() => { button.textContent = 'Copiar'; $('copy-status').textContent = ''; }, 2400);
+        setTimeout(() => { button.textContent = text.copy; $('copy-status').textContent = ''; }, 2400);
       });
     });
   }

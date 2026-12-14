@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>trinaxsystem: one agent leads, the others build</title>
+  <meta name="description" content="Open source skill that turns your coding agent into the lead of a team: it splits work between Claude Code, Codex, Grok and Antigravity, keeps going when one fails and reviews before the commit. Windows, macOS and Linux.">
+  <meta name="theme-color" content="#0F0D29">
+  <link rel="canonical" href="https://trinaxcode.github.io/trinaxsystem/en/">
+  <link rel="alternate" hreflang="es" href="https://trinaxcode.github.io/trinaxsystem/">
+  <link rel="alternate" hreflang="en" href="https://trinaxcode.github.io/trinaxsystem/en/">
+  <link rel="alternate" hreflang="x-default" href="https://trinaxcode.github.io/trinaxsystem/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:site_name" content="trinaxsystem">
+  <meta property="og:title" content="One agent leads. The others build.">
+  <meta property="og:description" content="Turn your coding agent into the lead of a team. Free and open source, for Windows, macOS and Linux.">
+  <meta property="og:url" content="https://trinaxcode.github.io/trinaxsystem/en/">
+  <meta property="og:image" content="https://trinaxcode.github.io/trinaxsystem/media/share-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="One agent leads. The others build. trinaxsystem">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F0D29'/%3E%3Crect x='4' y='6' width='15' height='6' fill='%23FF4D68'/%3E%3Crect x='4' y='13' width='10' height='6' fill='%2317C3A2'/%3E%3Crect x='16' y='20' width='12' height='6' fill='%23FFB22E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+
+  <header class="top">
+    <a class="mark" href="#content">trinaxsystem</a>
+    <nav aria-label="Main">
+      <a class="nav-extra" href="#video">Video</a>
+      <a class="nav-extra" href="#try">Try it</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/TrinaxCode/trinaxsystem">GitHub</a>
+      <a class="lang" href="../" hreflang="es" lang="es"><span class="full">Español</span><span class="short">ES</span></a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="stage" aria-hidden="true">
+        <div class="staves"><i></i><i></i><i></i><i></i></div>
+        <canvas id="score-canvas"></canvas>
+        <div class="baton" id="baton"></div>
+      </div>
+      <div class="hero-text">
+        <h1 id="titulo"><span>One agent</span> <span>leads.</span> <span>The others</span> <span>build.</span></h1>
+        <p class="lead">Type what you need in the agent you already use. It splits the work between Claude Code, Codex, Grok and Antigravity, and accepts nothing without a review.</p>
+        <div class="actions">
+          <a class="button" href="#install" id="hero-install">Install free</a>
+          <a class="button quiet" href="#video">Watch video</a>
+        </div>
+        <p class="systems">Windows, macOS and Linux. Open source.</p>
+      </div>
+      <button class="motion" id="motion" type="button" hidden>Pause motion</button>
+    </section>
+
+    <section class="watch" id="video" aria-labelledby="video-titulo">
+      <div class="wrap watch-grid">
+        <div class="player">
+          <video id="film" src="../media/trinaxsystem-en.mp4" poster="../media/poster-en.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="37-second video that shows how trinaxsystem works, with English voice and captions"></video>
+          <button class="button sound" id="sound" type="button" hidden>Watch with sound</button>
+        </div>
+        <div>
+          <h2 id="video-titulo">Watch it in 37 seconds</h2>
+          <ol class="chapters" id="chapters" data-end="30.3">
+            <li data-from="0"><h3>An AI said “done”. It was not.</h3><p>This project’s installer reported that everything went well and left the skill broken. Another AI caught it.</p></li>
+            <li data-from="12.7"><h3>You talk to just one</h3><p>Open the agent you prefer and type your request. That agent becomes the lead.</p></li>
+            <li data-from="15.1"><h3>It says how many, you choose</h3><p>It announces the number before spending your quota. You pick each one with its exact model and effort.</p></li>
+            <li data-from="18.1"><h3>It hands out the tasks</h3><p>It shows what each agent gets, why, and who steps in if it does not answer.</p></li>
+            <li data-from="19.7"><h3>If one drops, another continues</h3><p>No quota, no session or stuck: the standby picks up where it left off.</p></li>
+            <li data-from="23.0"><h3>Another company reviews</h3><p>Whoever wrote the code does not approve it. An agent from another vendor reviews it.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="play" id="try" aria-labelledby="prueba-titulo">
+      <div class="wrap">
+        <h2 id="prueba-titulo">Knock an agent out. The work goes on.</h2>
+        <p class="intro">Click a block while it plays to cut its quota.</p>
+      </div>
+      <div class="lanes" id="lanes">
+        <div class="lane red"><span class="who">Antigravity</span><div class="track"><button class="note" type="button" data-agent="Antigravity" data-task="Landing" data-start="0" data-end="0.58" style="--s:0;--e:.58">Landing</button></div></div>
+        <div class="lane teal"><span class="who">Codex</span><div class="track"><button class="note" type="button" data-agent="Codex" data-task="Installer" data-start="0" data-end="0.66" style="--s:0;--e:.66">Installer</button></div></div>
+        <div class="lane amber"><span class="who">Claude</span><div class="track"><span class="spare">On standby</span></div></div>
+        <div class="lane blue"><span class="who">Grok</span><div class="track"><button class="note" type="button" data-agent="Grok" data-task="Review" data-start="0.7" data-end="1" style="--s:.7;--e:1">Review</button></div></div>
+      </div>
+      <div class="wrap play-foot">
+        <p id="play-status" role="status">Antigravity and Codex build at the same time. When they finish, Grok reviews. Claude is on standby.</p>
+        <div class="actions" id="play-actions" hidden>
+          <button class="button" id="replay" type="button">Play again</button>
+          <button class="button quiet" id="knock" type="button">Knock out Antigravity</button>
+        </div>
+      </div>
+      <p class="wrap fine">A poor result does not move to another agent: it goes back with corrections. The handover is only for an agent that cannot work.</p>
+    </section>
+
+    <section class="ask" aria-labelledby="pregunta-titulo">
+      <div class="wrap ask-grid">
+        <div>
+          <h2 id="pregunta-titulo">It asks first. Then it launches.</h2>
+          <p>It is your quota and your project. You see the whole plan before the first agent starts.</p>
+        </div>
+        <div class="term" id="term">
+          <p class="cmd"><b>/trinaxsystem</b> build a landing page for my café</p>
+          <p>I will launch 3 agents: 2 to build and 1 to review. At most 2 at a time.</p>
+          <p class="q">Which ones do you want to use?</p>
+          <p class="pick red">Antigravity, gemini-4-neon, high</p>
+          <p class="pick teal">Codex, gpt-6.1-sol, high</p>
+          <p class="pick blue">Grok, grok-4.7, high</p>
+          <p class="q">This is the split:</p>
+          <table>
+            <thead><tr><th scope="col">Task</th><th scope="col">Agent</th><th scope="col">Standby</th></tr></thead>
+            <tbody>
+              <tr><td>Design and menu</td><td>Antigravity</td><td>Codex</td></tr>
+              <tr><td>Orders and tests</td><td>Codex</td><td>Antigravity</td></tr>
+              <tr><td>Review</td><td>Grok</td><td>Codex</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="real" aria-labelledby="real-titulo">
+      <div class="wrap">
+        <h2 id="real-titulo">It already happened, in 54 minutes</h2>
+        <p class="intro">trinaxsystem built its own project: the installer, the tests and the first version of this page. These are the measured times.</p>
+      </div>
+      <div class="run" id="run">
+        <div class="lane red"><span class="who">Antigravity</span><div class="track"><span class="note" style="--s:0;--e:.101"><em>Landing<span class="narrow"> and fixes</span></em></span><span class="note" style="--s:.132;--e:.265"><em class="wide">Fixes</em></span></div></div>
+        <div class="lane teal"><span class="who">Codex</span><div class="track"><span class="note" style="--s:0;--e:.34"><em>Installer and 39 tests</em></span></div></div>
+        <div class="lane blue"><span class="who">Grok</span><div class="track"><span class="note failed" style="--s:.393;--e:.732"><em>Empty review</em></span><span class="note" style="--s:.736;--e:1"><em>12 findings</em></span></div></div>
+      </div>
+      <div class="wrap facts">
+        <p><strong>The first review was useless.</strong> The request was badly written. It went back to the same agent with a clearer one.</p>
+        <p><strong>The second found 8 real problems.</strong> One broke the installation and reported that everything went well. They were fixed before release.</p>
+      </div>
+    </section>
+
+    <section class="install" id="install" aria-labelledby="instalar-titulo">
+      <div class="wrap">
+        <h2 id="instalar-titulo">Install it</h2>
+        <div class="systems-tabs" id="tabs" role="tablist" aria-label="Operating system" hidden>
+          <button type="button" role="tab" id="tab-unix" aria-controls="panel-unix">macOS and Linux</button>
+          <button type="button" role="tab" id="tab-windows" aria-controls="panel-windows">Windows</button>
+        </div>
+        <div class="panel" id="panel-unix" aria-labelledby="tab-unix">
+          <h3>macOS and Linux</h3>
+          <div class="code"><pre><code>git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+./install.sh</code></pre><button class="button copy" type="button" hidden>Copy</button></div>
+          <p>You need <code>git</code>, <code>bash</code>, Python 3 and <code>jq</code>. On macOS, <code>coreutils</code> too.</p>
+        </div>
+        <div class="panel" id="panel-windows" aria-labelledby="tab-windows">
+          <h3>Windows</h3>
+          <div class="code"><pre><code>git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><button class="button copy" type="button" hidden>Copy</button></div>
+          <p>Run it in PowerShell. You need Git for Windows, Python 3 and <code>jq</code>: <code>winget install Git.Git Python.Python.3.13 jqlang.jq</code></p>
+        </div>
+        <p class="sr" id="copy-status" role="status"></p>
+        <p class="then">Then open your agent in a project and type <code>/trinaxsystem</code> with your request.</p>
+        <div class="notes">
+          <div class="warn"><h3>Before you install</h3><p>The agents that write code run commands on your computer without asking. Use it on projects you trust and read the <a href="https://github.com/TrinaxCode/trinaxsystem/blob/main/README.en.md#read-this-first-security">security section of the README</a>.</p></div>
+          <div><h3>Use your own accounts</h3><p>You need at least one: Claude Code, Codex, Grok or Antigravity. trinaxsystem is free, but each agent spends the quota of your plan.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <p>Made by <a href="https://trinaxcode.com">TrinaxCode</a>. MIT License.</p>
+      <p><a href="https://github.com/TrinaxCode/trinaxsystem">Code on GitHub</a></p>
+    </div>
+    <p class="giant" aria-hidden="true">trinaxsystem</p>
+  </footer>
+</body>
+</html>
