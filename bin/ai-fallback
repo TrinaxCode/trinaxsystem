@@ -34,6 +34,12 @@ Output:          first line "AI_FALLBACK provider=<p> model=<m> attempts=<n>",
 Exit codes:      0 ok, 2 usage error, 3 all providers exhausted
 EOF
 }
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ARGV_LIMIT=30000 ;; # Windows allows 32767 characters per command line
+  *) WINDOWS=0 ARGV_LIMIT=120000 ;;
+esac
+# Windows programs do not understand Git Bash paths such as /c/Users.
+native_path() { if [ "$WINDOWS" = 1 ]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 die_usage() { echo "$PROG: $*" >&2; usage_text >&2; exit 2; }
 
 # Live catalog of the installed CLIs. Claude has no list command, so its models
@@ -41,7 +47,7 @@ die_usage() { echo "$PROG: $*" >&2; usage_text >&2; exit 2; }
 list_models() {
   local c
   if command -v agy >/dev/null 2>&1; then
-    agy models 2>/dev/null </dev/null | cut -f1 | awk '
+    agy models 2>/dev/null </dev/null | tr -d '\r' | cut -f1 | awk '
       !/^[a-z0-9][a-z0-9._-]*$/ { next }
       match($0, /-(none|low|medium|high|xhigh|max)$/) {
         b = substr($0, 1, RSTART - 1); e = substr($0, RSTART + 1)
@@ -82,7 +88,7 @@ while [ $# -gt 0 ]; do
       esac
       shift 2 ;;
     -h|--help) usage_text; exit 0 ;;
-    --list-models) list_models; exit 0 ;;
+    --list-models) list_models | tr -d '\r'; exit 0 ;;
     *) die_usage "unknown argument: $1" ;;
   esac
 done
@@ -216,11 +222,11 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
   : >"$WORK/out.txt"; : >"$WORK/err.txt"
   case "$(cli_for "$p")" in
     agy)
-      r=$(json_escape "$ROOT")
+      r=$(json_escape "$(native_path "$ROOT")")
       # Specs may point at installed skills: allow reading them, never writing.
       local skills="" d
       for d in .agents/skills .claude/skills .codex/skills .gemini/config/skills; do
-        skills="$skills,\"read_file($(json_escape "$HOME/$d"))\""
+        skills="$skills,\"read_file($(json_escape "$(native_path "$HOME/$d")"))\""
       done
       if [ "$MODE" = implement ]; then
         mode=accept-edits
@@ -229,7 +235,8 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
         mode=plan
         perms="{\"permissions\":{\"allow\":[\"read_file($r)\"$skills]}}"
       fi
-      timeout --kill-after=30 "$TIMEOUT" agy -p "$(cat "$WORK/prompt.txt")" --model "$m" --mode "$mode" \
+      # Git Bash would rewrite anything that looks like a path inside the prompt.
+      MSYS_NO_PATHCONV=1 timeout --kill-after=30 "$TIMEOUT" agy -p "$(cat "$WORK/prompt.txt")" --model "$m" --mode "$mode" \
         --settings "$perms" --output-format text </dev/null >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
     claude)
       local tools
@@ -244,14 +251,14 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
       if [ "$MODE" = implement ]; then mode=workspace-write; else mode=read-only; fi
       rm -f "$WORK/last.txt"
       timeout --kill-after=30 "$TIMEOUT" codex exec -m "$m" ${e:+-c "model_reasoning_effort=$e"} -s "$mode" --skip-git-repo-check \
-        -o "$WORK/last.txt" - <"$WORK/prompt.txt" >"$WORK/log.txt" 2>"$WORK/err.txt"
+        -o "$(native_path "$WORK/last.txt")" - <"$WORK/prompt.txt" >"$WORK/log.txt" 2>"$WORK/err.txt"
       rc=$?
       [ -f "$WORK/last.txt" ] && cp "$WORK/last.txt" "$WORK/out.txt"
       return $rc ;;
     grok)
       # acceptEdits blocks the whole terminal in headless runs; deny rules still apply under bypass.
       if [ "$MODE" = implement ]; then mode=bypassPermissions; else mode=plan; fi
-      timeout --kill-after=30 "$TIMEOUT" grok --prompt-file "$WORK/prompt.txt" -m "$m" ${e:+--effort "$e"} \
+      timeout --kill-after=30 "$TIMEOUT" grok --prompt-file "$(native_path "$WORK/prompt.txt")" -m "$m" ${e:+--effort "$e"} \
         --permission-mode "$mode" --no-subagents --output-format plain \
         </dev/null >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
   esac
@@ -287,7 +294,7 @@ for entry in "$@"; do
     resume=0
     if [ "$MODE" = implement ] && [ "$attempts" -gt 1 ] && changed_since start; then resume=1; fi
     build_prompt "$resume"
-    if [ "$cli" = agy ] && [ "$(wc -c <"$WORK/prompt.txt")" -gt 120000 ]; then
+    if [ "$cli" = agy ] && [ "$(wc -c <"$WORK/prompt.txt")" -gt "$ARGV_LIMIT" ]; then
       reason="prompt too large for agy argv"
     else
       if [ "$MODE" = implement ] || [ "$IS_GIT" = 1 ]; then snap attempt; fi

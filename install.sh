@@ -35,6 +35,11 @@ action() {
   printf '%s\n' "$*"
 }
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) windows=1 ;;
+  *) windows=0 ;;
+esac
+
 exists() { [ -e "$1" ] || [ -L "$1" ]; }
 
 backup() {
@@ -133,7 +138,14 @@ link_skill() {
   ensure_directory "$(dirname "$destination")"
   backup "$destination"
   action "Link $destination -> $canonical"
-  if [ "$dry_run" = 0 ]; then ln -s "$canonical" "$destination"; fi
+  if [ "$dry_run" = 0 ]; then
+    if [ "$windows" = 1 ]; then
+      # A junction needs no administrator rights, unlike a symbolic link.
+      cmd //c mklink //J "$(cygpath -w "$destination")" "$(cygpath -w "$canonical")" >/dev/null
+    else
+      ln -s "$canonical" "$destination"
+    fi
+  fi
 }
 
 copy_skill
@@ -152,6 +164,7 @@ if [ ! -x "$binary" ] || [ -L "$binary" ]; then
   action "Make executable $binary"
   if [ "$dry_run" = 0 ]; then chmod +x "$binary"; fi
 fi
+if [ "$windows" = 1 ]; then copy_file "$source_root/bin/ai-fallback.cmd" "$binary.cmd"; fi
 case ":${PATH:-}:" in
   *":$destination_home/.local/bin:"*) ;;
   *) printf 'Warning: %s/.local/bin is not in PATH. Add it to run ai-fallback.\n' "$destination_home" >&2 ;;
@@ -178,7 +191,9 @@ for utility in jq timeout; do
     missing=1
   fi
 done
-if [ "$missing" = 1 ] && [ "$(uname -s)" = Darwin ]; then
+if [ "$missing" = 1 ] && [ "$windows" = 1 ]; then
+  printf 'On Windows, install jq with: winget install jqlang.jq\n' >&2
+elif [ "$missing" = 1 ] && [ "$(uname -s)" = Darwin ]; then
   printf 'On macOS, install the dependencies with: brew install coreutils jq\n' >&2
 fi
 cat <<'EOF'

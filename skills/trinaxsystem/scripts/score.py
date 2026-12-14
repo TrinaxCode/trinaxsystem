@@ -39,7 +39,7 @@ def cmd_team(args):
         if not path.exists():
             print("No saved team.")
             return
-        saved = json.loads(path.read_text())
+        saved = json.loads(path.read_text(encoding="utf-8"))
         print(f"Last confirmed team ({saved['date']}):")
         for name in saved["team"]:
             print(f"  {name}")
@@ -47,7 +47,7 @@ def cmd_team(args):
     team = list(dict.fromkeys(args.set))
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"date": datetime.now().date().isoformat(), "team": team}, indent=2) + "\n")
+    tmp.write_text(json.dumps({"date": datetime.now().date().isoformat(), "team": team}, indent=2) + "\n", encoding="utf-8")
     tmp.replace(path)
     print("Team saved.")
 
@@ -67,7 +67,7 @@ def cmd_add(args):
     }
     path = data_dir() / "scores.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a") as handle:
+    with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"Recorded {args.unit}: {args.triple}")
 
@@ -79,7 +79,7 @@ def cmd_report(_args):
         return
     groups = defaultdict(list)
     skipped = 0
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         try:
             row = json.loads(line)
             key = (row["role"], row["kind"], row["triple"])

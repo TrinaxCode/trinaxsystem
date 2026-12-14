@@ -1,0 +1,6 @@
+# Bash scripts break with CRLF endings, which Git for Windows would otherwise write.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.mp4 binary
+*.jpg binary
+*.png binary

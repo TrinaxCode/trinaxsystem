@@ -23,7 +23,7 @@ Count the launches: one per task you delegate, plus reviews and exploration. Wor
 
 ### 2. Say the number and ask for the agents
 
-Run these; `scripts/` is in this skill's folder:
+Run these; `scripts/` is in this skill's folder (on Windows, run its `.py` files with `py`):
 
 - `ai-fallback --list-models`: the agents, exact model ids and efforts available now. Offer only those.
 - `scripts/score.py team`: the last team the user confirmed.
