@@ -77,6 +77,7 @@
       "description": "Cómo trabaja trinaxsystem: un agente de IA dirige, reparte las tareas entre Claude Code, Codex, Grok y Antigravity, y el código lo revisa otro proveedor.",
       "thumbnailUrl": "https://trinaxcode.github.io/trinaxsystem/media/poster-es.jpg",
       "contentUrl": "https://trinaxcode.github.io/trinaxsystem/media/trinaxsystem-es.mp4",
+      "embedUrl": "https://www.youtube.com/embed/QK8t1lVTyIo",
       "uploadDate": "2026-12-14T02:31:00Z",
       "duration": "PT36S",
       "inLanguage": "es"
@@ -97,6 +98,7 @@
   <header class="top">
     <a class="mark" href="#contenido">trinaxsystem</a>
     <nav aria-label="Principal">
+      <a class="nav-extra" href="#corrida">En acción</a>
       <a class="nav-extra" href="#video">Video</a>
       <a class="nav-extra" href="#prueba">Pruébalo</a>
       <a href="#instalar">Instalar</a>
@@ -117,11 +119,26 @@
         <p class="lead">Escribes lo que necesitas en tu agente de siempre. Él reparte el trabajo entre Claude Code, Codex, Grok y Antigravity, y no da nada por bueno sin revisarlo.</p>
         <div class="actions">
           <a class="button" href="#instalar" id="hero-install">Instalar gratis</a>
-          <a class="button quiet" href="#video">Ver el video</a>
+          <a class="button quiet" href="#corrida">Verlo trabajar</a>
         </div>
         <p class="systems">Windows, macOS y Linux. Código abierto.</p>
       </div>
       <button class="motion" id="motion" type="button" hidden>Pausar movimiento</button>
+    </section>
+
+    <section class="recorded" id="corrida" aria-labelledby="corrida-titulo">
+      <div class="wrap">
+        <h2 id="corrida-titulo">Míralo trabajar de verdad</h2>
+        <p class="intro">Le pedimos la carta y la calculadora de pedidos de una cafetería. Esta es la pantalla del agente que dirige, acelerada. El reloj de arriba marca el tiempo real.</p>
+        <video id="run-film" src="media/run-es.mp4" poster="media/run-es.webp" width="1280" height="960" controls muted playsinline preload="none" aria-label="Grabación sin sonido de una corrida real de trinaxsystem: pregunta con qué agentes trabajar, dos construyen a la vez, otro revisa y entregan la página"></video>
+        <ol class="chapters steps" id="run-chapters" data-end="54.75">
+          <li data-from="0"><h3>Pregunta antes de lanzar</h3><p>Anuncia tres agentes: dos construyen y uno revisa. Eliges cuáles y ahí empieza.</p></li>
+          <li data-from="12.08"><h3>Dos construyen a la vez</h3><p>Codex hace el cálculo con sus pruebas. Antigravity hace la página.</p></li>
+          <li data-from="23.25"><h3>Grok encuentra un defecto</h3><p>Una barra tapaba el botón al navegar con teclado. Se corrigió antes de entregar.</p></li>
+          <li data-from="37.08"><h3>Esto entregaron</h3><p>Al tercer café aplica el descuento. 16 pruebas y 4 commits en 28 minutos.</p></li>
+          <li data-from="44.17"><h3>Si uno no puede, sigue otro</h3><p>En otra grabación, pedimos a Codex un modelo que no existe. Respondió Grok.</p></li>
+        </ol>
+      </div>
     </section>
 
     <section class="watch" id="video" aria-labelledby="video-titulo">
@@ -140,6 +157,7 @@
             <li data-from="18.8"><h3>Si uno cae, otro sigue</h3><p>Sin cuota, sin sesión o colgado: el suplente retoma desde donde quedó.</p></li>
             <li data-from="21.7"><h3>Revisa otra empresa</h3><p>Quien escribió el código no lo aprueba. Lo revisa un agente de otro proveedor.</p></li>
           </ol>
+          <p class="also">También está en <a href="https://www.tiktok.com/@trinaxcode/video/7718992094190226706">TikTok</a>, <a href="https://www.youtube.com/shorts/QK8t1lVTyIo">YouTube</a>, <a href="https://www.instagram.com/reel/Dg6eAjwIJSe/">Instagram</a>, <a href="https://x.com/TrinaxCode/status/2132311056181793201">X</a> y <a href="https://www.linkedin.com/posts/trinaxcode_una-ia-me-dijo-listo-todo-funciona-no-ugcPost-7538081935982493696-WFQd/">LinkedIn</a>.</p>
         </div>
       </div>
     </section>
@@ -163,32 +181,6 @@
         </div>
       </div>
       <p class="wrap fine">Si el resultado es malo, no cambia de agente: se lo devuelve con correcciones. El relevo es solo para quien no puede trabajar.</p>
-    </section>
-
-    <section class="ask" aria-labelledby="pregunta-titulo">
-      <div class="wrap ask-grid">
-        <div>
-          <h2 id="pregunta-titulo">Primero pregunta. Después lanza.</h2>
-          <p>Es tu cuota y tu proyecto. Ves el plan completo antes de que arranque el primer agente.</p>
-        </div>
-        <div class="term" id="term">
-          <p class="cmd"><b>/trinaxsystem</b> crea una landing para mi cafetería</p>
-          <p>Voy a lanzar 3 agentes: 2 para construir y 1 para revisar. Como máximo 2 a la vez.</p>
-          <p class="q">¿Cuáles quieres usar?</p>
-          <p class="pick red">Antigravity, gemini-4-neon, high</p>
-          <p class="pick teal">Codex, gpt-6.1-sol, high</p>
-          <p class="pick blue">Grok, grok-4.7, high</p>
-          <p class="q">Así reparto:</p>
-          <table>
-            <thead><tr><th scope="col">Tarea</th><th scope="col">Agente</th><th scope="col">Suplente</th></tr></thead>
-            <tbody>
-              <tr><td>Diseño y carta</td><td>Antigravity</td><td>Codex</td></tr>
-              <tr><td>Pedidos y pruebas</td><td>Codex</td><td>Antigravity</td></tr>
-              <tr><td>Revisión</td><td>Grok</td><td>Codex</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
     <section class="real" aria-labelledby="real-titulo">

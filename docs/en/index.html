@@ -77,6 +77,7 @@
       "description": "How trinaxsystem works: one AI agent leads, splits the tasks between Claude Code, Codex, Grok and Antigravity, and another vendor reviews the code.",
       "thumbnailUrl": "https://trinaxcode.github.io/trinaxsystem/media/poster-en.jpg",
       "contentUrl": "https://trinaxcode.github.io/trinaxsystem/media/trinaxsystem-en.mp4",
+      "embedUrl": "https://www.youtube.com/embed/OOWUQ5Q3-y8",
       "uploadDate": "2026-12-14T02:31:00Z",
       "duration": "PT37S",
       "inLanguage": "en"
@@ -97,6 +98,7 @@
   <header class="top">
     <a class="mark" href="#content">trinaxsystem</a>
     <nav aria-label="Main">
+      <a class="nav-extra" href="#run-recording">In action</a>
       <a class="nav-extra" href="#video">Video</a>
       <a class="nav-extra" href="#try">Try it</a>
       <a href="#install">Install</a>
@@ -117,11 +119,26 @@
         <p class="lead">Type what you need in the agent you already use. It splits the work between Claude Code, Codex, Grok and Antigravity, and accepts nothing without a review.</p>
         <div class="actions">
           <a class="button" href="#install" id="hero-install">Install free</a>
-          <a class="button quiet" href="#video">Watch video</a>
+          <a class="button quiet" href="#run-recording">Watch it work</a>
         </div>
         <p class="systems">Windows, macOS and Linux. Open source.</p>
       </div>
       <button class="motion" id="motion" type="button" hidden>Pause motion</button>
+    </section>
+
+    <section class="recorded" id="run-recording" aria-labelledby="corrida-titulo">
+      <div class="wrap">
+        <h2 id="corrida-titulo">Watch it work for real</h2>
+        <p class="intro">We asked for the menu and the order calculator of a coffee shop. This is the screen of the agent in charge, sped up. The clock at the top shows real time.</p>
+        <video id="run-film" src="../media/run-en.mp4" poster="../media/run-en.webp" width="1280" height="960" controls muted playsinline preload="none" aria-label="Silent recording of a real trinaxsystem run: it asks which agents to use, two build at the same time, another reviews and they deliver the page"></video>
+        <ol class="chapters steps" id="run-chapters" data-end="54.5">
+          <li data-from="0"><h3>It asks before launching</h3><p>It announces three agents: two build and one reviews. You pick which ones and it starts.</p></li>
+          <li data-from="12.08"><h3>Two build at the same time</h3><p>Codex writes the calculation and its tests. Antigravity makes the page.</p></li>
+          <li data-from="23.25"><h3>Grok finds three weak tests</h3><p>They would have missed real mistakes. They were fixed before delivery.</p></li>
+          <li data-from="36.92"><h3>This is what they delivered</h3><p>The third coffee triggers the discount. 17 tests and 2 commits in 19 minutes.</p></li>
+          <li data-from="44"><h3>If one cannot work, another does</h3><p>In another recording, we asked Codex for a model that does not exist. Grok answered.</p></li>
+        </ol>
+      </div>
     </section>
 
     <section class="watch" id="video" aria-labelledby="video-titulo">
@@ -140,6 +157,7 @@
             <li data-from="19.7"><h3>If one drops, another continues</h3><p>No quota, no session or stuck: the standby picks up where it left off.</p></li>
             <li data-from="23.0"><h3>Another company reviews</h3><p>Whoever wrote the code does not approve it. An agent from another vendor reviews it.</p></li>
           </ol>
+          <p class="also">Also on <a href="https://www.tiktok.com/@trinaxcode/video/7718993028366552338">TikTok</a>, <a href="https://www.youtube.com/shorts/OOWUQ5Q3-y8">YouTube</a>, <a href="https://www.instagram.com/reel/Dg6eUzdopuG/">Instagram</a>, <a href="https://x.com/TrinaxCode/status/2132311524895027546">X</a> and <a href="https://www.linkedin.com/posts/trinaxcode_an-ai-told-me-done-everything-works-it-ugcPost-7538082621453479936-hH69/">LinkedIn</a>.</p>
         </div>
       </div>
     </section>
@@ -163,32 +181,6 @@
         </div>
       </div>
       <p class="wrap fine">A poor result does not move to another agent: it goes back with corrections. The handover is only for an agent that cannot work.</p>
-    </section>
-
-    <section class="ask" aria-labelledby="pregunta-titulo">
-      <div class="wrap ask-grid">
-        <div>
-          <h2 id="pregunta-titulo">It asks first. Then it launches.</h2>
-          <p>It is your quota and your project. You see the whole plan before the first agent starts.</p>
-        </div>
-        <div class="term" id="term">
-          <p class="cmd"><b>/trinaxsystem</b> build a landing page for my café</p>
-          <p>I will launch 3 agents: 2 to build and 1 to review. At most 2 at a time.</p>
-          <p class="q">Which ones do you want to use?</p>
-          <p class="pick red">Antigravity, gemini-4-neon, high</p>
-          <p class="pick teal">Codex, gpt-6.1-sol, high</p>
-          <p class="pick blue">Grok, grok-4.7, high</p>
-          <p class="q">This is the split:</p>
-          <table>
-            <thead><tr><th scope="col">Task</th><th scope="col">Agent</th><th scope="col">Standby</th></tr></thead>
-            <tbody>
-              <tr><td>Design and menu</td><td>Antigravity</td><td>Codex</td></tr>
-              <tr><td>Orders and tests</td><td>Codex</td><td>Antigravity</td></tr>
-              <tr><td>Review</td><td>Grok</td><td>Codex</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
     <section class="real" aria-labelledby="real-titulo">

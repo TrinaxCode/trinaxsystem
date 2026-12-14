@@ -1,34 +1,72 @@
-# trinaxsystem
+<h1 align="center">trinaxsystem</h1>
 
-**Un agente de IA dirige. Los demás construyen.**
+<p align="center">
+  <a href="https://github.com/TrinaxCode/trinaxsystem/stargazers"><img src="https://img.shields.io/github/stars/TrinaxCode/trinaxsystem?style=flat&amp;label=%E2%98%85&amp;color=3d5afe" alt="Estrellas en GitHub"></a>
+  <a href="https://github.com/TrinaxCode/trinaxsystem/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/TrinaxCode/trinaxsystem/check.yml?branch=main&amp;label=CI" alt="Estado de las pruebas"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-3d5afe" alt="licencia: MIT"></a>
+  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-0e7f71" alt="Windows, macOS, Linux">
+</p>
 
-Abre el agente de código que prefieras (Claude Code, Codex, Grok, Antigravity...), escribe `/trinaxsystem` con tu pedido y ese agente se convierte en el director: divide el trabajo, te dice cuántos agentes va a lanzar, te pregunta cuáles usar, reparte las tareas, verifica el resultado y hace los commits.
+<p align="center"><sub><strong>Español</strong> | <a href="README.en.md">English</a></sub></p>
 
-[Página y video de 36 segundos](https://trinaxcode.github.io/trinaxsystem/) | [English version](README.en.md)
+<p align="center">
+  <strong>Un agente de IA dirige. Los demás construyen.</strong><br>
+  Abre el agente de código que prefieras y escribe <code>/trinaxsystem</code> con tu pedido. Ese agente divide el trabajo, te pregunta qué agentes usar, reparte las tareas entre Claude Code, Codex, Grok y Antigravity, revisa el resultado y hace los commits.
+</p>
 
-## Cómo se ve
+<h3 align="center"><a href="#instalación">Instalar</a> &nbsp;|&nbsp; <a href="https://trinaxcode.github.io/trinaxsystem/">Página del proyecto</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/QK8t1lVTyIo">Video de 36 segundos</a></h3>
 
-```text
-Tú:       /trinaxsystem crea una landing para mi cafetería
+<p align="center">
+  <a href="https://trinaxcode.github.io/trinaxsystem/#corrida"><img src="docs/media/demo/hero-es.webp" alt="trinaxsystem pregunta qué agentes usar; al lado, la página de pedidos que construyeron y la tabla final con cada tarea, su agente y su commit" width="960"></a>
+</p>
 
-Director: Voy a lanzar 3 agentes: 2 para construir y 1 para revisar; 2 a la vez como máximo.
-          1. Página y estilos
-          2. Formulario de reservas con pruebas
-          3. Revisión del código
-          ¿Qué agentes uso?
-          - antigravity · gemini-4-neon · high
-          - codex · gpt-6.1-sol · high
-          - grok · grok-4.7 · high
-
-Tú:       los tres
-
-Director: | Tarea      | Agente      | Por qué                | Si no responde |
-          | Página     | antigravity | interfaz               | codex          |
-          | Formulario | codex       | lógica y pruebas       | antigravity    |
-          | Revisión   | grok        | no escribió el código  | codex          |
+```bash
+git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+./install.sh
 ```
 
-Es un ejemplo. Los modelos que te ofrece son los que tengas instalados en ese momento.
+En Windows usa `install.ps1`: los pasos están en [Instalación](#instalación). Después abre tu agente en un proyecto y escribe `/trinaxsystem` con tu pedido.
+
+## En funcionamiento
+
+Grabamos una corrida real. El pedido: agregar a la web de una cafetería la carta con precios y una calculadora de pedidos, con 10 % de descuento desde 3 cafés. La corrida duró 28 minutos con tres agentes; solo la revisión tomó 19.
+
+### Te dice cuántos agentes y tú eliges
+
+Antes de gastar tu cuota anuncia el número: dos para construir y uno para revisar. Marcas los que quieres, cada uno con su modelo y su esfuerzo exactos. Nunca usa uno que no elegiste.
+
+<p align="center"><img src="docs/media/demo/ask-es.webp" alt="El director anuncia 3 agentes y se eligen antigravity, codex y grok de una lista" width="860"></p>
+
+### Construyen a la vez
+
+Codex hace el cálculo y sus pruebas mientras Antigravity hace la página. Cada uno tiene sus propios archivos, así no se pisan. El director ejecuta las pruebas antes de aceptar cada parte.
+
+<p align="center"><img src="docs/media/demo/build-es.webp" alt="Dos agentes trabajan en paralelo y el director comprueba cada entrega" width="860"></p>
+
+### Revisa otro proveedor
+
+Grok no escribió el código, así que lo revisa él. Encontró un defecto real: al navegar con teclado, una barra tapaba el botón enfocado. Se corrigió antes de entregar. Al final ves quién hizo cada tarea y en qué commit quedó.
+
+<p align="center"><img src="docs/media/demo/review-es.webp" alt="Grok entrega la revisión, el director corrige el defecto y muestra la tabla final" width="860"></p>
+
+### Esto entregaron
+
+La página funcionando, con 16 pruebas y 4 commits en una rama. Al tercer café aplica el descuento.
+
+<p align="center"><img src="docs/media/demo/app-es.webp" alt="La página de la cafetería: se agregan tres cafés y aparece el descuento del 10 %" width="860"></p>
+
+### Si un agente no puede, sigue otro
+
+Por cuota, sesión vencida, tiempo agotado o respuesta vacía, la tarea pasa al siguiente agente que elegiste. En esta grabación aparte pedimos a Codex un modelo que no existe para provocar el relevo, y respondió Grok. La mala calidad no cambia de agente: se corrige.
+
+<p align="center"><img src="docs/media/demo/relay-es.webp" alt="ai-fallback avisa que codex no está disponible y grok responde la pregunta" width="860"></p>
+
+<sub>Son grabaciones reales de la terminal y de la página, aceleradas; el reloj muestra el tiempo real. Solo se ocultaron datos de la cuenta usada. Tus tiempos dependerán del pedido y de los agentes. Los modelos que te ofrece son los que tengas instalados.</sub>
+
+## El video
+
+La historia de una IA que dijo «listo» sin que fuera cierto, y de la otra que la descubrió: [TikTok](https://www.tiktok.com/@trinaxcode/video/7718992094190226706) | [YouTube](https://www.youtube.com/shorts/QK8t1lVTyIo) | [Instagram](https://www.instagram.com/reel/Dg6eAjwIJSe/) | [X](https://x.com/TrinaxCode/status/2132311056181793201) | [LinkedIn](https://www.linkedin.com/posts/trinaxcode_una-ia-me-dijo-listo-todo-funciona-no-ugcPost-7538081935982493696-WFQd/)
 
 ## Qué hace
 

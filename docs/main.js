@@ -189,22 +189,19 @@
     start();
   }
 
-  /* Video: plays muted while in view; the chapters follow it and jump to their moment. */
-  function film() {
-    const video = $('film');
-    const sound = $('sound');
-    const items = [...$('chapters').children];
-    const lastEnd = Number($('chapters').dataset.end);
+  /* Videos: play muted while in view; the chapters follow them and jump to their moment. */
+  function film(video, chapters, sound) {
+    const items = [...chapters.children];
+    const lastEnd = Number(chapters.dataset.end);
     const from = items.map((item) => Number(item.dataset.from));
     let chosen = false; // the visitor took control: stop automatic playback
     let automatic = false;
 
     const play = () => video.play().catch(() => {});
-    const withSound = (second) => {
+    const playFrom = (second) => {
       chosen = true;
-      video.muted = false;
       video.loop = false;
-      sound.hidden = true;
+      if (sound) { video.muted = false; sound.hidden = true; }
       const go = () => { video.currentTime = second; play(); };
       if (video.readyState > 0) go();
       else {
@@ -219,10 +216,12 @@
       button.type = 'button';
       button.textContent = title.textContent;
       title.replaceChildren(button);
-      button.addEventListener('click', () => withSound(from[index]));
+      button.addEventListener('click', () => playFrom(from[index]));
     });
-    sound.hidden = false;
-    sound.addEventListener('click', () => withSound(0));
+    if (sound) {
+      sound.hidden = false;
+      sound.addEventListener('click', () => playFrom(0));
+    }
 
     const follow = () => {
       const time = video.currentTime;
@@ -236,7 +235,7 @@
     video.addEventListener('play', follow);
     video.addEventListener('seeked', follow);
     video.addEventListener('volumechange', () => {
-      if (!video.muted) { chosen = true; video.loop = false; sound.hidden = true; }
+      if (sound && !video.muted) { chosen = true; video.loop = false; sound.hidden = true; }
     });
     video.addEventListener('pause', () => { if (!automatic) chosen = true; automatic = false; });
 
@@ -397,24 +396,6 @@
     });
   }
 
-  /* The exchange appears line by line, once. */
-  function terminal() {
-    const term = $('term');
-    if (!moving) return;
-    term.classList.add('typing');
-    const lines = [...term.children];
-    const finish = () => { term.classList.remove('typing'); lines.forEach((line) => line.classList.remove('on')); };
-    onMotion((on) => { if (!on) finish(); });
-    whenSeen(term, () => {
-      let wait = 0;
-      lines.forEach((line, index) => {
-        setTimeout(() => line.classList.add('on'), wait);
-        wait += index === 0 ? 900 : line.classList.contains('pick') ? 260 : 620;
-      });
-      setTimeout(finish, wait);
-    }, 0.25);
-  }
-
   function install() {
     const tabs = [...$('tabs').children];
     const panels = tabs.map((tab) => $(tab.getAttribute('aria-controls')));
@@ -459,9 +440,9 @@
 
   whenSeen($('run'), () => $('run').classList.add('seen'));
   hero();
-  film();
+  film($('run-film'), $('run-chapters'));
+  film($('film'), $('chapters'), $('sound'));
   simulation();
-  terminal();
   install();
   if (!moving) setMotion(false);
 })();

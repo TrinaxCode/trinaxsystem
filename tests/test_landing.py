@@ -8,7 +8,7 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "https://trinaxcode.github.io/trinaxsystem/"
 TRANSLATED = {"lang", "content", "href", "src", "poster", "alt", "aria-label", "data-task", "data-from", "data-end", "hreflang", "style"}
-ANCHORS = {"contenido": "content", "instalar": "install", "prueba": "try"}
+ANCHORS = {"contenido": "content", "instalar": "install", "prueba": "try", "corrida": "run-recording"}
 
 
 class Page(HTMLParser):
@@ -62,6 +62,19 @@ class LandingTests(unittest.TestCase):
             self.assertEqual(items["SoftwareApplication"]["url"], own)
             for key in ("thumbnailUrl", "contentUrl"):
                 self.assertTrue((DOCS / items["VideoObject"][key].removeprefix(BASE)).exists(), key)
+
+    def test_readmes_show_the_same_recordings_and_every_file_exists(self):
+        shown = []
+        for name, lang in (("README.md", "es"), ("README.en.md", "en")):
+            text = (DOCS.parent / name).read_text(encoding="utf-8")
+            images = re.findall(r'<img src="(docs/[^"]+)"', text)
+            for image in images:
+                self.assertTrue((DOCS.parent / image).exists(), f"{name}: {image}")
+            anchors = {re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-") for title in re.findall(r"^#+ (.+)$", text, re.M)}
+            self.assertLessEqual(set(re.findall(r'(?:\(|href=")#([^)"]+)', text)), anchors, name)
+            shown.append([image.replace(f"-{lang}.", ".") for image in images])
+        self.assertTrue(shown[0])
+        self.assertEqual(*shown)
 
     def test_script_has_the_same_texts_in_both_languages(self):
         script = (DOCS / "main.js").read_text(encoding="utf-8")
