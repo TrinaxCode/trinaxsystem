@@ -40,6 +40,12 @@ class FallbackTests(IsolatedTestCase):
         self.assert_provider(result, "codex", ["claude", "codex"])
         self.assertIn("exit 7", result.stderr)
 
+    def test_report_names_the_model_when_the_model_is_the_problem(self):
+        self.configure(codex={"exit": 1, "output": "", "error": "Reading authentication from the keychain\nERROR: The 'gpt-nonexistent' model is not supported when using Codex with a ChatGPT account.\n"})
+        result = self.fallback("codex:gpt-nonexistent,grok")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("[model unavailable]", result.stderr)
+
     def test_zero_exit_quota_message_moves_to_next_provider(self):
         self.configure(claude={"output": "Usage limit reached; try later.\n"})
         result = self.fallback()

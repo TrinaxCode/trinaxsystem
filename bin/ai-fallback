@@ -272,10 +272,10 @@ SHORT_OUTPUT_BYTES=600
 error_label() { # classify a non-zero exit, only for the report
   if cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'rate.?limit|\b429\b|quota|usage limit|out of credits'; then
     echo " [quota/rate limit]"
-  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'unauthori[sz]ed|\b401\b|not logged in|authentication'; then
-    echo " [authentication]"
   elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'model.{0,80}(not found|not supported|unknown|invalid|does not exist|may not exist)|(unknown|invalid) model'; then
     echo " [model unavailable]"
+  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'unauthori[sz]ed|\b401\b|not logged in|authentication'; then
+    echo " [authentication]"
   fi
 }
 last_line() { grep -v '^[[:space:]]*$' "$1" 2>/dev/null | tail -n 1 | tr -d '\r' | cut -c1-200; }
