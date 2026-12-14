@@ -1,4 +1,5 @@
 """Exercise provider selection through fake CLIs, never real accounts."""
+import json
 import unittest
 
 from _support import IsolatedTestCase, ROOT
@@ -127,6 +128,69 @@ class FallbackTests(IsolatedTestCase):
                 self.assertEqual(args[args.index(model_flag) + 1], model)
                 if effort_flag:
                     self.assertEqual(args[args.index(effort_flag) + 1], effort)
+
+    def test_command_code_gets_the_exact_model_and_writes_only_in_implement_mode(self):
+        self.configure(**{"command-code": {"writes": {"src/result.txt": "done\n"}}})
+        chain = "command-code:deepseek/deepseek-v4.1-flash@high"
+        for mode, surfaces in (("readonly", None), ("implement", "src")):
+            with self.subTest(mode=mode):
+                self.log.unlink(missing_ok=True)
+                result = self.fallback(chain, mode=mode, surfaces=surfaces)
+                self.assert_provider(result, "command-code", ["command-code"])
+                self.assertIn("model=deepseek/deepseek-v4.1-flash attempts=1 effort=high", result.stdout)
+                call = self.calls()[0]
+                self.assertEqual(call["args"][call["args"].index("--model") + 1], "deepseek/deepseek-v4.1-flash")
+                self.assertEqual(call["args"][call["args"].index("--effort") + 1], "high")
+                self.assertEqual("--yolo" in call["args"], mode == "implement")
+                self.assertIn(self.prompt.read_text(), call["prompt"])
+
+    def test_empty_taste_file_of_command_code_is_removed_and_is_not_work(self):
+        self.configure(**{"command-code": {"writes": {".commandcode/taste/taste.md": ""}}, "codex": {"writes": {"a.txt": "done"}}})
+        result = self.fallback("command-code,codex", mode="implement")
+        self.assert_provider(result, "codex", ["command-code", "codex"])
+        self.assertIn("no file changed", result.stderr)
+        self.assertFalse((self.work / ".commandcode").exists())
+
+    def test_existing_command_code_folder_is_kept(self):
+        taste = self.work / ".commandcode/taste/taste.md"
+        taste.parent.mkdir(parents=True)
+        taste.write_text("")
+        self.fallback("command-code")
+        self.assertTrue(taste.exists())
+
+    def test_command_code_limits_are_named_in_the_report(self):
+        for code, message, label in (
+            (4, "Error: 403 MODEL_NOT_IN_PLAN: GLM-5.4 available in GOAT and above plans", "[model unavailable]"),
+            (5, "You've reached your 5-hour usage limit for your plan.", "[quota/rate limit]"),
+            (10, "Error: Insufficient credits", "[quota/rate limit]"),
+        ):
+            with self.subTest(code=code):
+                self.configure(**{"command-code": {"exit": code, "output": "", "error": message + "\n"}})
+                result = self.fallback("command-code,codex")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(label, result.stderr)
+
+    def test_reached_limit_message_with_zero_exit_moves_to_next_provider(self):
+        self.configure(**{"command-code": {"output": "You've reached your 5-hour usage limit for your plan. Your limit resets at 3:00 PM.\n"}})
+        result = self.fallback("command-code,codex")
+        self.assertIn("provider=codex", result.stdout)
+
+    def test_catalog_lists_command_code_models_with_efforts_and_lowest_plan(self):
+        for name in ("claude", "codex", "grok", "agy"):
+            (self.fake_bin / name).unlink()
+        folder = self.home / ".commandcode/cache/model-catalog/v1"
+        folder.mkdir(parents=True)
+        (folder / "catalog-abc.json").write_text(json.dumps({"body": {"data": [
+            {"id": "deepseek/deepseek-v4.1-flash", "reasoningEfforts": ["off", "high", "max"], "minimumPlan": "individual-go"},
+            {"id": "zai-org/GLM-5.4", "reasoningEfforts": ["high"], "minimumPlan": "individual-goat"},
+            {"id": "vendor/no-effort", "minimumPlan": "individual-go"},
+        ]}}))
+        result = self.run_command(["bash", ROOT / "bin/ai-fallback", "--list-models"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "command-code\tdeepseek/deepseek-v4.1-flash\toff,high,max\tplan:go",
+            "command-code\tzai-org/GLM-5.4\thigh\tplan:goat",
+        ])
 
     def test_invalid_chain_entry_exits_two_before_calling_any_cli(self):
         for entry in ("unknown:model@high", "codex:bad@", "claude:model;evil", "grok:@high"):

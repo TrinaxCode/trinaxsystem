@@ -15,20 +15,22 @@ Default chains:  implement  gemini,sonnet,sol,grok
                  readonly   sol,grok,sonnet,gemini
 Default timeout: 1800 seconds per provider (both modes)
 Providers:       gemini|antigravity (agy), sonnet|opus|claude (claude),
-                 sol|codex (codex), grok (grok)
+                 sol|codex (codex), grok (grok),
+                 command-code (command-code)
 Chain entries:   provider[:model[@effort]], for example
                  codex:gpt-6.2-sol@medium,claude:claude-sonnet-5-5@high
                  Without a model the provider's default is used; without an
                  effort the CLI's own default applies. The chain holds exactly
                  the entries given: nothing else is tried.
 --list-models    Print "agent<TAB>model<TAB>efforts" for every installed CLI.
+                 Command Code adds "<TAB>plan:<lowest plan with that model>".
 --surfaces       Space-separated git pathspecs, relative to the repository root.
                  In implement mode an attempt that changes nothing inside them
                  counts as unavailable. Git-ignored files are not detected.
                  A path with spaces needs a wildcard: "src/my?file.ts".
 Env overrides:   AI_CHAIN_IMPLEMENT, AI_CHAIN_READONLY,
                  AI_MODEL_GEMINI, AI_MODEL_SONNET, AI_MODEL_OPUS,
-                 AI_MODEL_SOL, AI_MODEL_GROK
+                 AI_MODEL_SOL, AI_MODEL_GROK, AI_MODEL_COMMAND_CODE
 Output:          first line "AI_FALLBACK provider=<p> model=<m> attempts=<n>",
                  plus " effort=<e>" when the entry sets one
 Exit codes:      0 ok, 2 usage error, 3 all providers exhausted
@@ -72,6 +74,14 @@ list_models() {
       | ["grok", .id, ([.reasoning_efforts[]?.id] | join(","))] | @tsv' "$HOME/.grok/models_cache.json" ||
       echo "$PROG: could not read the grok catalog (run 'grok models' once; jq is needed)" >&2
   fi
+  if command -v command-code >/dev/null 2>&1; then
+    # The newest file; models without an adjustable effort cannot form a triple.
+    c=$(ls -t "$HOME"/.commandcode/cache/model-catalog/v1/catalog-*.json 2>/dev/null | head -n 1)
+    jq -r '.body.data[] | select((.reasoningEfforts // []) | length > 0)
+      | ["command-code", .id, (.reasoningEfforts | join(",")),
+         "plan:" + ((.minimumPlan // "unknown") | sub("^individual-"; ""))] | @tsv' "${c:-/nonexistent}" ||
+      echo "$PROG: could not read the Command Code catalog (run 'command-code --list-models' once; jq is needed)" >&2
+  fi
 }
 
 MODE="" PROMPT_FILE="" CHAIN="" TIMEOUT="" SURFACES="" HAS_SURFACES=0
@@ -114,10 +124,10 @@ CHAIN_LIST=${CHAIN//,/ }
 set -- $CHAIN_LIST
 [ $# -gt 0 ] || die_usage "empty chain"
 case ",${CHAIN//[[:space:]]/}," in *,,*) die_usage "empty entry in chain '$CHAIN'" ;; esac
-ENTRY_RE='^([a-z]+)(:([A-Za-z0-9][A-Za-z0-9._/-]*)(@([a-z]+))?)?$'
+ENTRY_RE='^([a-z]+(-[a-z]+)*)(:([A-Za-z0-9][A-Za-z0-9._/-]*)(@([a-z]+))?)?$'
 parse_entry() { # $1 = provider[:model[@effort]]; sets P, M and E
   [[ "$1" =~ $ENTRY_RE ]] || return 1
-  P="${BASH_REMATCH[1]}" M="${BASH_REMATCH[3]}" E="${BASH_REMATCH[5]}"
+  P="${BASH_REMATCH[1]}" M="${BASH_REMATCH[4]}" E="${BASH_REMATCH[6]}"
   [ -n "$M" ] || M=$(model_for "$P")
   # agy encodes the effort as a model suffix.
   if [ -n "$E" ] && [ "$(cli_for "$P")" = agy ]; then
@@ -132,9 +142,10 @@ model_for() {
     opus) echo "${AI_MODEL_OPUS:-claude-opus-5-5}" ;;
     sol|codex) echo "${AI_MODEL_SOL:-gpt-6.1-sol}" ;;
     grok) echo "${AI_MODEL_GROK:-grok-4.7}" ;;
+    command-code) echo "${AI_MODEL_COMMAND_CODE:-deepseek/deepseek-v4.1-flash}" ;;
   esac
 }
-cli_for() { case "$1" in gemini|antigravity) echo agy ;; sonnet|opus|claude) echo claude ;; sol|codex) echo codex ;; grok) echo grok ;; esac; }
+cli_for() { case "$1" in gemini|antigravity) echo agy ;; sonnet|opus|claude) echo claude ;; sol|codex) echo codex ;; grok) echo grok ;; command-code) echo command-code ;; esac; }
 for entry in "$@"; do
   parse_entry "$entry" || die_usage "invalid chain entry '$entry' (provider[:model[@effort]])"
   [ -n "$(cli_for "$P")" ] || die_usage "unknown provider '$P' in chain"
@@ -261,18 +272,34 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
       timeout --kill-after=30 "$TIMEOUT" grok --prompt-file "$(native_path "$WORK/prompt.txt")" -m "$m" ${e:+--effort "$e"} \
         --permission-mode "$mode" --no-subagents --output-format plain \
         </dev/null >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+    command-code)
+      # Without --yolo a headless run cannot write or use the shell. The time limit
+      # is --timeout, so the turn limit only has to stay out of the way.
+      local had_taste=0 yolo=""
+      [ -e .commandcode/taste ] && had_taste=1
+      [ "$MODE" = implement ] && yolo=--yolo
+      timeout --kill-after=30 "$TIMEOUT" command-code -p --model "$m" ${e:+--effort "$e"} $yolo \
+        --max-turns 1000 --no-session --no-auto-update --skip-onboarding \
+        <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt"
+      rc=$?
+      # Every run leaves an empty taste file behind: it is not work, and it is not the project's.
+      if [ "$had_taste" = 0 ] && [ -f .commandcode/taste/taste.md ] && [ ! -s .commandcode/taste/taste.md ]; then
+        rm -f .commandcode/taste/taste.md
+        rmdir .commandcode/taste .commandcode 2>/dev/null
+      fi
+      return $rc ;;
   esac
 }
 
 # Phrases a CLI prints when it exits 0 but could not work. Keep them specific:
 # generic words would misread a review finding about rate limits as an outage.
-UNAVAILABLE_RE='no output produced|auto-denied|cannot prompt for|cannot ask for approval|permission required|hit your .{0,60}limit|usage limit reached|not logged in|please log in|authentication required|insufficient_quota|quota exceeded|rate_limit_exceeded|out of credits'
+UNAVAILABLE_RE='no output produced|auto-denied|cannot prompt for|cannot ask for approval|permission required|(hit|reached) your .{0,60}limit|usage limit reached|not logged in|please log in|authentication required|insufficient_quota|quota exceeded|rate_limit_exceeded|out of credits'
 SHORT_OUTPUT_BYTES=600
 
 error_label() { # classify a non-zero exit, only for the report
-  if cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'rate.?limit|\b429\b|quota|usage limit|out of credits'; then
+  if cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'rate.?limit|\b429\b|quota|usage limit|(out of|insufficient) credits'; then
     echo " [quota/rate limit]"
-  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'model.{0,80}(not found|not supported|unknown|invalid|does not exist|may not exist)|(unknown|invalid) model'; then
+  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'model.{0,80}(not found|not supported|unknown|invalid|does not exist|may not exist)|(unknown|invalid) model|model_not_in_plan'; then
     echo " [model unavailable]"
   elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'unauthori[sz]ed|\b401\b|not logged in|authentication'; then
     echo " [authentication]"

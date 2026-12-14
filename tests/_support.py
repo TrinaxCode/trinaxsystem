@@ -9,7 +9,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDERS = ("claude", "codex", "grok", "agy")
+PROVIDERS = ("claude", "codex", "grok", "agy", "command-code")
 FAKE_CLI = r'''
 import json
 import os

@@ -179,7 +179,7 @@ fi
 
 printf '\nAgent CLIs found:'
 found=0
-for cli in claude codex grok agy; do
+for cli in claude codex grok agy command-code; do
   if command -v "$cli" >/dev/null 2>&1; then printf ' %s' "$cli"; found=1; fi
 done
 if [ "$found" = 0 ]; then printf ' none'; fi
