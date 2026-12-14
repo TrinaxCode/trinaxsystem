@@ -85,6 +85,20 @@ ensure_directory() {
   if [ "$dry_run" = 0 ]; then mkdir "$directory"; fi
 }
 
+# Copy next to the destination first: a failed copy never replaces what is there.
+place_copy() {
+  local source="$1" destination="$2" staged="$2.new.$$"
+  ensure_directory "$(dirname "$destination")"
+  if [ "$dry_run" = 0 ] && ! cp -R "$source" "$staged"; then
+    rm -rf "$staged"
+    printf 'Error: cannot copy to %s; nothing was replaced there.\n' "$destination" >&2
+    return 1
+  fi
+  backup "$destination"
+  action "Copy $source -> $destination"
+  if [ "$dry_run" = 0 ]; then mv "$staged" "$destination"; fi
+}
+
 copy_skill() {
   # A root symlink is always replaced, even when its target has identical data.
   if [ ! -L "$canonical" ] && [ -d "$canonical" ] &&
@@ -92,10 +106,7 @@ copy_skill() {
     printf 'Up to date: %s\n' "$canonical"
     return
   fi
-  ensure_directory "$(dirname "$canonical")"
-  backup "$canonical"
-  action "Copy $source_root/skills/trinaxsystem -> $canonical"
-  if [ "$dry_run" = 0 ]; then cp -R "$source_root/skills/trinaxsystem" "$canonical"; fi
+  place_copy "$source_root/skills/trinaxsystem" "$canonical"
 }
 
 copy_file() {
@@ -105,16 +116,16 @@ copy_file() {
     printf 'Up to date: %s\n' "$destination"
     return
   fi
-  ensure_directory "$(dirname "$destination")"
-  backup "$destination"
-  action "Copy $source -> $destination"
-  if [ "$dry_run" = 0 ]; then cp "$source" "$destination"; fi
+  place_copy "$source" "$destination"
 }
 
 link_skill() {
   local destination="$1"
-  if [ -L "$destination" ] && {
-      [ "$(readlink "$destination")" = "$canonical" ] || [ "$destination" -ef "$canonical" ];
+  # The agent's skills folder may itself be a link to the shared one: then the
+  # destination is the skill just copied, and replacing it would destroy it.
+  if [ "$destination" -ef "$canonical" ] ||
+      [ "$(dirname "$destination")" -ef "$(dirname "$canonical")" ] || {
+      [ -L "$destination" ] && [ "$(readlink "$destination")" = "$canonical" ];
     }; then
     printf 'Up to date: %s\n' "$destination"
     return

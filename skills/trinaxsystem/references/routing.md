@@ -78,7 +78,7 @@ Take agent, model and effort from the assigned triple:
 One unit at a time, in the order they finish:
 
 1. In the unit's worktree (path and branch are in the start receipt): check the diff against the surfaces, run `check`, then commit there.
-2. From the feature branch: `git merge --no-ff <unit-branch>`, then run `check` again. Two units can pass alone and fail together. On a conflict, load `resolving-merge-conflicts`.
+2. From the feature branch: `git merge --no-ff <unit-branch>`, then run `check` again. Two units can pass alone and fail together. On a conflict, keep the intent of both units, and load `resolving-merge-conflicts` if it is installed.
 3. When that passes, release the worker and remove the worktree: `orca worktree rm --worktree path:<path> --delete-branch`. Leave `--force` out: Orca then refuses while there are uncommitted changes, and keeps the branch if it was not merged. If the receipt says the branch was preserved, find out why before going on.
 
 Keep the worktree of a blocked unit and report it. Discard unmerged work only when the user says so.
@@ -101,13 +101,15 @@ ai-fallback --mode readonly --chain grok:grok-4.7@high --prompt-file review.md
 - Keep prompt files outside the repository.
 - A run can take up to 30 minutes per provider: run it in the background if your shell limits foreground time, and wait for it to finish.
 - Always pass `--surfaces` for implementation; it is required when several writers share a tree.
-- Output starts with `AI_FALLBACK provider=<p> model=<m> attempts=<n> effort=<e>`; stderr lists skipped providers. Exit 3 means the chain is exhausted: mark the unit blocked and report it.
+- Output starts with `AI_FALLBACK provider=<p> model=<m> attempts=<n>`, plus `effort=<e>` when the triple sets one; stderr lists skipped providers. Exit 3 means the chain is exhausted: mark the unit blocked and report it.
 
 ## Review
 
 1. **Judgment Day** for risky units, when the `judgment-day` skill exists in the runtime: two blind judges on the strongest model of the team, fix only confirmed findings.
 2. **Cross-vendor review**, assigned by the rules above.
 3. Verify every finding against the code before acting on it.
+
+A headless reviewer in readonly mode may have no shell. List the files to read, ask it to reason from the code, and require the complete finding list in its final message. An answer without findings or an explicit "no findings" is not a review: send it back with a sharper request.
 
 ## Web research
 

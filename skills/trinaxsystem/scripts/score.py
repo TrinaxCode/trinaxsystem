@@ -84,7 +84,8 @@ def cmd_report(_args):
             row = json.loads(line)
             key = (row["role"], row["kind"], row["triple"])
             values = {name: row[name] for name in ("result", "first_pass", "corrections", "minutes")}
-            values["corrections"] + values["minutes"] + 0  # TypeError unless both are numbers
+            if not all(isinstance(values[name], (int, float)) for name in ("first_pass", "corrections", "minutes")):
+                raise TypeError
             groups[key].append(values)
         except (json.JSONDecodeError, KeyError, TypeError):
             skipped += 1

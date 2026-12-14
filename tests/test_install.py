@@ -46,6 +46,33 @@ class InstallTests(IsolatedTestCase):
             self.assertIn(text, result.stdout + result.stderr)
         self.assertEqual(self.calls(), [])
 
+    def test_agent_skills_folder_linked_to_shared_folder_keeps_the_skill(self):
+        shared = self.home / ".agents/skills"
+        shared.mkdir(parents=True)
+        (self.home / ".claude").mkdir()
+        (self.home / ".claude/skills").symlink_to(shared)
+        for _ in range(2):
+            self.assert_ok(self.install())
+            self.assertFalse((shared / "trinaxsystem").is_symlink())
+            self.assertTrue((self.home / ".claude/skills/trinaxsystem/SKILL.md").is_file())
+        self.assertEqual(self.backups(".claude/skills/trinaxsystem"), [])
+
+    def test_failed_copy_leaves_the_previous_file_in_place(self):
+        target = self.home / ".local/bin/ai-fallback"
+        target.parent.mkdir(parents=True)
+        target.write_text("previous version\n")
+        self.executable("cp", """
+import os
+import sys
+if "ai-fallback" in sys.argv[-1]:
+    sys.exit(1)
+os.execv("/bin/cp", ["cp", *sys.argv[1:]])
+""")
+        result = self.install()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(target.read_text(), "previous version\n")
+        self.assertEqual([path.name for path in target.parent.iterdir()], ["ai-fallback"])
+
     def test_second_run_changes_nothing(self):
         (self.home / ".claude").mkdir()
         self.assert_ok(self.install())

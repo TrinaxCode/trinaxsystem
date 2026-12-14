@@ -11,7 +11,7 @@ Open the coding agent you prefer (Claude Code, Codex, Grok, Antigravity...), typ
 - **Says the number before launching.** If it changes along the way, it tells you.
 - **You pick the agents; it assigns.** With the exact model and effort. It never uses one you did not pick.
 - **If an agent is unavailable, another takes over.** Quota, expired login, timeout or an empty answer. Low quality does not move a task: it goes back with corrections.
-- **The review comes from another vendor.** Whoever wrote the code does not approve it.
+- **The review comes from another vendor.** Whoever wrote the code does not approve it. With a single-vendor team, another of its models reviews and it tells you the review is not independent.
 - **One `check` command decides.** If the project has none, it creates one before starting.
 - **Learns from your projects.** It records locally how each agent did and uses that to assign better.
 

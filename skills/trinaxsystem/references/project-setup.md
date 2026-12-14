@@ -24,6 +24,8 @@ Confirm each statement against the code before writing it. Leave blocks that too
 
 ## orca.yaml
 
+npm example; use the lockfile install of the project's own stack, such as `uv sync --locked` or `go mod download`.
+
 ```yaml
 scripts:
   setup: |

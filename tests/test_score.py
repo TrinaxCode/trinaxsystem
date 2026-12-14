@@ -118,8 +118,11 @@ class ScoreTests(IsolatedTestCase):
     def test_incomplete_score_row_is_ignored_without_crashing_report(self):
         self.assert_ok(self.add())
         with (self.data / "scores.jsonl").open("a") as handle:
-            handle.write(json.dumps({"role": "implementation", "kind": "tests", "triple": TRIPLE}) + "\n")
+            row = {"role": "implementation", "kind": "tests", "triple": TRIPLE}
+            handle.write(json.dumps(row) + "\n")
+            row.update(result="done", first_pass=None, corrections=0, minutes=1)
+            handle.write(json.dumps(row) + "\n")
         report = self.score("report")
         self.assert_ok(report)
-        self.assertIn("1 unreadable line(s) ignored", report.stderr)
+        self.assertIn("2 unreadable line(s) ignored", report.stderr)
         self.assertIn(TRIPLE + " | 1 | 1/1", report.stdout)

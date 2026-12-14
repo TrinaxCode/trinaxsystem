@@ -35,7 +35,7 @@ Es un ejemplo. Los modelos que te ofrece son los que tengas instalados en ese mo
 - **Te dice el número antes de lanzar.** Si cambia durante el trabajo, te avisa.
 - **Tú eliges los agentes; él asigna.** Con modelo y esfuerzo exactos. Nunca usa uno que no elegiste.
 - **Si un agente no responde, otro retoma.** Por cuota, sesión vencida, tiempo agotado o respuesta vacía. La mala calidad no cambia de agente: se corrige.
-- **Revisa uno de otro proveedor.** Quien escribió el código no lo aprueba.
+- **Revisa uno de otro proveedor.** Quien escribió el código no lo aprueba. Si tu equipo tiene un solo proveedor, revisa otro de sus modelos y te avisa que no es independiente.
 - **Un solo comando `check` decide.** Si el proyecto no lo tiene, lo crea antes de empezar.
 - **Aprende de tus proyectos.** Guarda en tu equipo cómo le fue a cada agente y lo usa para asignar mejor.
 

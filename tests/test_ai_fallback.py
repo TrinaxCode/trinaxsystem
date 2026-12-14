@@ -143,6 +143,13 @@ class FallbackTests(IsolatedTestCase):
         self.assertIn(answer, result.stdout)
         self.assertNotIn("unavailable", result.stderr)
 
+    def test_edit_to_a_file_after_one_named_dash_is_detected(self):
+        (self.work / "-").write_text("stdin?\n")
+        (self.work / "zeta.txt").write_text("before\n")
+        self.configure(claude={"writes": {"zeta.txt": "after\n"}})
+        result = self.fallback(chain="claude", mode="implement")
+        self.assert_provider(result, "claude", ["claude"])
+
     def test_empty_chain_entry_is_rejected_before_any_cli_is_called(self):
         result = self.fallback(chain="claude,,codex")
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)

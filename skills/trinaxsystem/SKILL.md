@@ -52,7 +52,7 @@ The team is binding: launch only its agents, with exactly that model and effort.
 
 ## Project ready: before the first writer
 
-Every agent needs to install, run and verify the project on its own. Check for a `check` command, `AGENTS.md`, `orca.yaml` and `.worktreeinclude`. If any is missing, follow [references/project-setup.md](references/project-setup.md), inline. In a new system this is part of P0; in an existing repository it is the first commit on the feature branch, and the plan or the first Feedback round names it.
+Every agent needs to install, run and verify the project on its own. Check for a `check` command, `AGENTS.md`, `orca.yaml` and `.worktreeinclude`. If any is missing, follow [references/project-setup.md](references/project-setup.md), inline. In a new system this is part of P0. In an existing repository, create the feature branch once the user has approved the plan or asked for the change, and make this its first commit; the plan or the first Feedback round names it.
 
 Done when `check` passes and the files are committed.
 

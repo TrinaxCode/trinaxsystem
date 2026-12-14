@@ -25,6 +25,7 @@ Chain entries:   provider[:model[@effort]], for example
 --surfaces       Space-separated git pathspecs, relative to the repository root.
                  In implement mode an attempt that changes nothing inside them
                  counts as unavailable. Git-ignored files are not detected.
+                 A path with spaces needs a wildcard: "src/my?file.ts".
 Env overrides:   AI_CHAIN_IMPLEMENT, AI_CHAIN_READONLY,
                  AI_MODEL_GEMINI, AI_MODEL_SONNET, AI_MODEL_OPUS,
                  AI_MODEL_SOL, AI_MODEL_GROK
@@ -159,7 +160,7 @@ fingerprint() (
         git diff --binary --cached -- "$@"; git diff --binary -- "$@"
       fi
       git ls-files -z -o --exclude-standard -- "$@" |
-        while IFS= read -r -d '' f; do hash_cmd "$f"; done
+        while IFS= read -r -d '' f; do hash_cmd "./$f"; done
     } 2>/dev/null | hash_cmd | cut -d' ' -f1
   else
     # Outside git, surfaces are plain paths or globs under the working directory.
