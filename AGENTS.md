@@ -4,7 +4,7 @@ A skill that turns whichever AI coding agent the user opened into the lead of a 
 
 ## Verification
 
-`make check` runs the linters and the tests. They use fake CLIs and a temporary HOME: they must never call a real provider or touch the real home folder.
+`make check` runs the linters and the tests. They use fake CLIs and a temporary HOME: they must never call a real provider or touch the real home folder. `tests/windows.ps1` does the same on Windows and only runs in GitHub Actions.
 
 ## Where things go
 

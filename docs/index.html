@@ -3,464 +3,180 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>trinaxsystem — Un agente dirige. Los demás construyen.</title>
-  <meta name="description" content="Skill abierta que convierte tu agente de código en el director de un equipo multi-agente: divide tareas, pregunta qué agentes usar, releva ante caídas, verifica y hace commit.">
+  <title>trinaxsystem: un agente dirige, los demás construyen</title>
+  <meta name="description" content="Skill abierta que convierte tu agente de código en el director de un equipo: reparte tareas entre Claude Code, Codex, Grok y Antigravity, sigue si uno falla y revisa antes del commit. Windows, macOS y Linux.">
+  <meta name="theme-color" content="#0F0D29">
+  <link rel="canonical" href="https://trinaxcode.github.io/trinaxsystem/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="trinaxsystem">
-  <meta property="og:title" content="trinaxsystem — Un agente dirige. Los demás construyen.">
-  <meta property="og:description" content="Convierte cualquier agente de código en el director de tu equipo. Divide tu pedido en tareas, coordina varios CLIs, releva cuando uno falla y verifica antes de hacer commit.">
+  <meta property="og:title" content="Un agente dirige. Los demás construyen.">
+  <meta property="og:description" content="Convierte tu agente de código en el director de un equipo. Gratis y de código abierto, para Windows, macOS y Linux.">
   <meta property="og:url" content="https://trinaxcode.github.io/trinaxsystem/">
-  <link rel="canonical" href="https://trinaxcode.github.io/trinaxsystem/">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="trinaxsystem — Un agente dirige. Los demás construyen.">
-  <meta name="twitter:description" content="Skill abierta que convierte tu agente de código en el director de un equipo multi-agente.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ECEBF4'/%3E%3Cg stroke='%2317153B' stroke-opacity='0.35' stroke-width='1'%3E%3Cline x1='4' y1='8' x2='28' y2='8'/%3E%3Cline x1='4' y1='12' x2='28' y2='12'/%3E%3Cline x1='4' y1='16' x2='28' y2='16'/%3E%3Cline x1='4' y1='20' x2='28' y2='20'/%3E%3Cline x1='4' y1='24' x2='28' y2='24'/%3E%3C/g%3E%3Crect x='5' y='7' width='12' height='5' rx='1' fill='%23E4405F'/%3E%3Crect x='5' y='15' width='12' height='5' rx='1' fill='%230E7F71'/%3E%3Crect x='19' y='21' width='8' height='5' rx='1' fill='%233D5AFE'/%3E%3C/svg%3E">
+  <meta property="og:image" content="https://trinaxcode.github.io/trinaxsystem/media/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un agente dirige. Los demás construyen. trinaxsystem">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F0D29'/%3E%3Crect x='4' y='6' width='15' height='6' fill='%23FF4D68'/%3E%3Crect x='4' y='13' width='10' height='6' fill='%2317C3A2'/%3E%3Crect x='16' y='20' width='12' height='6' fill='%23FFB22E'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="wordmark" href="#contenido" aria-label="trinaxsystem, inicio">
-        <svg class="wordmark-mark" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true" focusable="false">
-          <line x1="0" y1="2" x2="22" y2="2" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.35"></line>
-          <line x1="0" y1="5.5" x2="22" y2="5.5" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.35"></line>
-          <line x1="0" y1="9" x2="22" y2="9" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.35"></line>
-          <line x1="0" y1="12.5" x2="22" y2="12.5" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.35"></line>
-          <line x1="0" y1="16" x2="22" y2="16" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.35"></line>
-          <rect x="2" y="1" width="9" height="4" rx="1" fill="currentColor"></rect>
-          <rect x="2" y="8" width="9" height="4" rx="1" fill="currentColor"></rect>
-          <rect x="13" y="13" width="7" height="4" rx="1" fill="currentColor"></rect>
-        </svg>
-        <span>trinaxsystem</span>
-      </a>
-      <nav aria-label="Enlaces principales">
-        <a class="header-link" href="https://github.com/TrinaxCode/trinaxsystem" rel="noopener noreferrer">GitHub</a>
-      </nav>
-    </div>
+  <header class="top">
+    <a class="mark" href="#contenido">trinaxsystem</a>
+    <nav aria-label="Principal">
+      <a class="nav-extra" href="#video">Video</a>
+      <a class="nav-extra" href="#prueba">Pruébalo</a>
+      <a href="#instalar">Instalar</a>
+      <a href="https://github.com/TrinaxCode/trinaxsystem">GitHub</a>
+    </nav>
   </header>
 
   <main id="contenido">
-    <!-- Hero and interactive musical score -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="hero-copy">
-          <h1 id="hero-title">
-            <span class="hero-line">Un agente dirige.</span>
-            <span class="hero-line">Los demás construyen.</span>
-          </h1>
-          <div class="hero-sub">
-            <p class="hero-lead">
-              Una skill abierta que convierte cualquier agente de código en el director de tu equipo: divide tu pedido en tareas, pregunta qué agentes quieres usar, coordina el trabajo, verifica y hace commit.
-            </p>
-            <div class="hero-actions">
-              <button
-                type="button"
-                class="btn btn-primary"
-                data-copy-install
-                data-default-label="Copiar instalación"
-              >
-                Copiar instalación
-              </button>
-              <a
-                class="link-secondary"
-                href="https://github.com/TrinaxCode/trinaxsystem"
-                rel="noopener noreferrer"
-              >
-                Ver el código en GitHub
-              </a>
-            </div>
-          </div>
-          <p class="sr-only" id="copy-announcer" aria-live="polite" aria-atomic="true"></p>
-        </div>
+    <section class="hero" aria-labelledby="titulo">
+      <div class="stage" aria-hidden="true">
+        <div class="staves"><i></i><i></i><i></i><i></i></div>
+        <canvas id="score-canvas"></canvas>
+        <div class="baton" id="baton"></div>
       </div>
-
-      <figure class="score" id="score" data-mode="normal" data-phase="done">
-        <div class="container">
-          <div class="score-conductor">
-            <span class="conductor-cue" aria-hidden="true"></span>
-            <p class="conductor-text">Voy a lanzar 3 agentes: 2 para construir y 1 para revisar.</p>
-          </div>
+      <div class="hero-text">
+        <h1 id="titulo"><span>Un agente</span> <span>dirige.</span> <span>Los demás</span> <span>construyen.</span></h1>
+        <p class="lead">Escribes lo que necesitas en tu agente de siempre. Él reparte el trabajo entre Claude Code, Codex, Grok y Antigravity, y no da nada por bueno sin revisarlo.</p>
+        <div class="actions">
+          <a class="button" href="#instalar" id="hero-install">Instalar gratis</a>
+          <a class="button quiet" href="#video">Ver el video</a>
         </div>
-
-        <div class="score-sheet" role="img" aria-label="Partitura de ejecución multi-agente con cuatro pentagramas: Antigravity, Codex, Claude y Grok">
-          <!-- Single vertical conductor beat sweeping across all four staves -->
-          <div class="score-beat-layer" aria-hidden="true">
-            <div class="score-beat-track">
-              <span class="conductor-beat"></span>
-            </div>
-          </div>
-
-          <!-- Staff 1: Antigravity -->
-          <div class="staff-row staff-row--antigravity">
-            <div class="staff-lines" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="staff-inner">
-              <div class="staff-agent">
-                <span class="agent-name">Antigravity</span>
-              </div>
-              <div class="staff-track">
-                <div class="staff-bars" aria-hidden="true">
-                  <span class="barline barline--start"></span>
-                  <span class="barline barline--mid"></span>
-                  <span class="barline barline--review"></span>
-                  <span class="barline barline--end"></span>
-                </div>
-
-                <!-- Normal run block -->
-                <div class="task-block task-block--antigravity task-block--normal-only">
-                  <span class="task-label">Landing</span>
-                </div>
-
-                <!-- Failure simulation block -->
-                <div class="task-block task-block--antigravity-fail task-block--failure-only">
-                  <span class="task-label">Landing</span>
-                  <span class="task-hatch" aria-hidden="true">
-                    <svg class="hatch-svg" focusable="false">
-                      <defs>
-                        <pattern id="antigravity-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                          <line x1="0" y1="0" x2="0" y2="8" stroke="#E4405F" stroke-width="3"></line>
-                        </pattern>
-                      </defs>
-                      <rect width="100%" height="100%" fill="#FFFFFF"></rect>
-                      <rect width="100%" height="100%" fill="url(#antigravity-hatch)"></rect>
-                    </svg>
-                  </span>
-                </div>
-                <span class="task-stop-badge task-block--failure-only">Sin cuota</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Staff 2: Codex -->
-          <div class="staff-row staff-row--codex">
-            <div class="staff-lines" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="staff-inner">
-              <div class="staff-agent">
-                <span class="agent-name">Codex</span>
-              </div>
-              <div class="staff-track">
-                <div class="staff-bars" aria-hidden="true">
-                  <span class="barline barline--start"></span>
-                  <span class="barline barline--mid"></span>
-                  <span class="barline barline--review"></span>
-                  <span class="barline barline--end"></span>
-                </div>
-
-                <div class="task-block task-block--codex">
-                  <span class="task-label task-label--full">Instalador y pruebas</span>
-                  <span class="task-label task-label--short" aria-hidden="true">Instalador</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Staff 3: Claude -->
-          <div class="staff-row staff-row--claude">
-            <div class="staff-lines" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="staff-inner">
-              <div class="staff-agent">
-                <span class="agent-name">Claude</span>
-              </div>
-              <div class="staff-track">
-                <div class="staff-bars" aria-hidden="true">
-                  <span class="barline barline--start"></span>
-                  <span class="barline barline--mid"></span>
-                  <span class="barline barline--review"></span>
-                  <span class="barline barline--end"></span>
-                </div>
-
-                <span class="staff-standby">De suplente</span>
-
-                <!-- Takeover block in failure simulation -->
-                <div class="task-block task-block--claude-takeover task-block--failure-only">
-                  <span class="task-label">Landing</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Staff 4: Grok -->
-          <div class="staff-row staff-row--grok">
-            <div class="staff-lines" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="staff-inner">
-              <div class="staff-agent">
-                <span class="agent-name">Grok</span>
-              </div>
-              <div class="staff-track">
-                <div class="staff-bars" aria-hidden="true">
-                  <span class="barline barline--start"></span>
-                  <span class="barline barline--mid"></span>
-                  <span class="barline barline--review"></span>
-                  <span class="barline barline--end"></span>
-                </div>
-
-                <div class="task-block task-block--grok">
-                  <span class="task-label">Revisión</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="container">
-          <figcaption class="score-footer">
-            <div class="score-status-slot">
-              <span class="score-status-sizer" aria-hidden="true">
-                Antigravity y Codex construyen en paralelo; al terminar, Grok hace la revisión. Claude queda de suplente.
-              </span>
-              <p class="score-status" id="score-status" aria-live="polite" aria-atomic="true">
-                Antigravity y Codex construyen en paralelo; al terminar, Grok hace la revisión. Claude queda de suplente.
-              </p>
-            </div>
-            <div class="score-controls">
-              <button type="button" class="btn btn-score" id="btn-replay" aria-pressed="true">
-                Repetir
-              </button>
-              <button type="button" class="btn btn-score" id="btn-failure" aria-pressed="false">
-                Simular una caída
-              </button>
-            </div>
-          </figcaption>
-        </div>
-      </figure>
+        <p class="systems">Windows, macOS y Linux. Código abierto.</p>
+      </div>
+      <button class="motion" id="motion" type="button" hidden>Pausar movimiento</button>
     </section>
 
-    <!-- Section 2: How it works -->
-    <section class="section" id="como-trabaja" aria-labelledby="como-trabaja-title">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="como-trabaja-title">Cómo trabaja</h2>
+    <section class="watch" id="video" aria-labelledby="video-titulo">
+      <div class="wrap watch-grid">
+        <div class="player">
+          <video id="film" src="media/trinaxsystem.mp4" poster="media/poster.jpg" width="720" height="1280" controls playsinline preload="none" aria-label="Video de 38 segundos que explica trinaxsystem, con voz y subtítulos en español"></video>
+          <button class="button sound" id="sound" type="button" hidden>Ver con sonido</button>
         </div>
-        <ol class="sequence-list">
-          <li class="sequence-item">
-            <span class="sequence-number" aria-hidden="true">1</span>
-            <div class="sequence-body">
-              <h3>Divide tu pedido en tareas</h3>
-              <p>
-                Lee el pedido y el repositorio, y separa el trabajo en piezas que puedan construirse y probarse por su cuenta, cada una con sus propios archivos permitidos para evitar conflictos.
-              </p>
-            </div>
-          </li>
-          <li class="sequence-item">
-            <span class="sequence-number" aria-hidden="true">2</span>
-            <div class="sequence-body">
-              <h3>Dice cuántos agentes va a lanzar y pregunta cuáles usar</h3>
-              <p>
-                Consulta los modelos disponibles en tu máquina, anuncia cuántos agentes va a lanzar antes de empezar, te avisa si el número cambia y te pide elegir el equipo que trabajará en esa corrida.
-              </p>
-            </div>
-          </li>
-          <li class="sequence-item">
-            <span class="sequence-number" aria-hidden="true">3</span>
-            <div class="sequence-body">
-              <h3>Asigna cada tarea y explica por qué</h3>
-              <p>
-                Muestra qué agente recibe cada unidad, la razón de esa elección y qué suplente entra si no está disponible. Solo lanza agentes de tu equipo, con ese modelo y ese esfuerzo.
-              </p>
-            </div>
-          </li>
-          <li class="sequence-item">
-            <span class="sequence-number" aria-hidden="true">4</span>
-            <div class="sequence-body">
-              <h3>Verifica, integra y hace commit</h3>
-              <p>
-                Los agentes escritores nunca hacen commit por su cuenta. El director revisa el diff contra los archivos permitidos, corre las verificaciones, integra los cambios y registra el commit.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Section 3: What it asks you -->
-    <section class="section" id="que-te-pregunta" aria-labelledby="que-te-pregunta-title">
-      <div class="container">
-        <div class="exchange-layout">
-          <div class="exchange-intro">
-            <h2 id="que-te-pregunta-title">Qué te pregunta</h2>
-            <p>
-              Antes de lanzar un solo proceso, el director te muestra el conteo, la lista de tareas y las opciones disponibles en tu entorno para que confirmes el equipo.
-            </p>
-          </div>
-
-          <div class="terminal-frame">
-            <div class="terminal-bar">
-              <span class="terminal-tag">Ejemplo</span>
-            </div>
-            <div class="terminal-body">
-              <p class="terminal-prompt">
-                <span class="terminal-sigil" aria-hidden="true">&gt;</span>
-                <code>/trinaxsystem crea una landing para mi cafetería</code>
-              </p>
-              <div class="terminal-reply">
-                <p>Voy a lanzar 3 agentes: 2 para construir y 1 para revisar; como máximo 2 a la vez.</p>
-                <p class="terminal-subheading">Tareas:</p>
-                <ol class="terminal-tasks">
-                  <li>Estructura, diseño y carta del menú en docs/ (ui)</li>
-                  <li>Formulario de pedidos y pruebas locales (lógica y pruebas)</li>
-                  <li>Revisión cruzada del resultado (revisión)</li>
-                </ol>
-                <p class="terminal-subheading">¿Qué agentes quieres usar? Puedes elegir varios o escribir otro:</p>
-                <ol class="terminal-options">
-                  <li><code>antigravity · gemini-4-neon · high</code> (recomendado)</li>
-                  <li><code>codex · gpt-6.1-sol · high</code> (recomendado)</li>
-                  <li><code>claude · claude-opus-5-5 · high</code></li>
-                  <li><code>grok · grok-4.7 · high</code> (recomendado)</li>
-                </ol>
-              </div>
-            </div>
-          </div>
+        <div>
+          <h2 id="video-titulo">Míralo en 38 segundos</h2>
+          <ol class="chapters" id="chapters">
+            <li data-from="7.6"><h3>Le hablas a uno solo</h3><p>Abres el agente que prefieras y escribes tu pedido. Ese agente pasa a ser el director.</p></li>
+            <li data-from="13.3"><h3>Te dice cuántos va a lanzar</h3><p>Divide el pedido en tareas y anuncia el número antes de gastar tu cuota. Si cambia, te avisa.</p></li>
+            <li data-from="16.2"><h3>Tú eliges cuáles</h3><p>Con el modelo y el esfuerzo exactos que tienes disponibles. Nunca usa uno que no elegiste.</p></li>
+            <li data-from="18.4"><h3>Él reparte las tareas</h3><p>Te muestra qué recibe cada agente, por qué, y quién entra si no responde.</p></li>
+            <li data-from="20"><h3>Si uno cae, otro sigue</h3><p>Sin cuota, sin sesión o colgado: el suplente retoma desde donde quedó.</p></li>
+            <li data-from="23.8"><h3>Revisa otra empresa</h3><p>Quien escribió el código no lo aprueba. Lo revisa un agente de otro proveedor.</p></li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: When an agent stops responding -->
-    <section class="section" id="cuando-no-responde" aria-labelledby="cuando-no-responde-title">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="cuando-no-responde-title">Cuando un agente no responde</h2>
-          <p class="section-intro">
-            El relevo automático solo se activa cuando un proveedor no está disponible. La calidad del código nunca mueve la cadena.
-          </p>
+    <section class="play" id="prueba" aria-labelledby="prueba-titulo">
+      <div class="wrap">
+        <h2 id="prueba-titulo">Tumba a un agente. El trabajo sigue.</h2>
+        <p class="intro">Haz clic en un bloque mientras suena y déjalo sin cuota.</p>
+      </div>
+      <div class="lanes" id="lanes">
+        <div class="lane red"><span class="who">Antigravity</span><div class="track"><button class="note" type="button" data-agent="Antigravity" data-task="Landing" data-start="0" data-end="0.58" style="--s:0;--e:.58">Landing</button></div></div>
+        <div class="lane teal"><span class="who">Codex</span><div class="track"><button class="note" type="button" data-agent="Codex" data-task="Instalador" data-start="0" data-end="0.66" style="--s:0;--e:.66">Instalador</button></div></div>
+        <div class="lane amber"><span class="who">Claude</span><div class="track"><span class="spare">De suplente</span></div></div>
+        <div class="lane blue"><span class="who">Grok</span><div class="track"><button class="note" type="button" data-agent="Grok" data-task="Revisión" data-start="0.7" data-end="1" style="--s:.7;--e:1">Revisión</button></div></div>
+      </div>
+      <div class="wrap play-foot">
+        <p id="play-status" role="status">Antigravity y Codex construyen a la vez. Al terminar, Grok revisa. Claude espera de suplente.</p>
+        <div class="actions" id="play-actions" hidden>
+          <button class="button" id="replay" type="button">Tocar de nuevo</button>
+          <button class="button quiet" id="knock" type="button">Tumbar a Antigravity</button>
         </div>
+      </div>
+      <p class="wrap fine">Si el resultado es malo, no cambia de agente: se lo devuelve con correcciones. El relevo es solo para quien no puede trabajar.</p>
+    </section>
 
-        <div class="split-rules">
-          <div class="rule-column rule-column--moves">
-            <h3>Cuándo pasa al siguiente agente</h3>
-            <ul class="rule-list">
-              <li>El proveedor se queda sin cuota o pide iniciar sesión.</li>
-              <li>Se cumple el tiempo máximo de espera (timeout) o el CLI falla al arrancar.</li>
-              <li>Devuelve una respuesta vacía o la herramienta no está instalada.</li>
-              <li>Termina sin realizar ningún cambio dentro de los archivos permitidos.</li>
-            </ul>
-          </div>
-
-          <div class="rule-column rule-column--stays">
-            <h3>Cuándo no cambia de agente</h3>
-            <p>
-              Si el resultado tiene baja calidad, un error lógico o una prueba que no pasa, la tarea no salta a otro proveedor: vuelve al mismo agente con correcciones o una especificación más precisa.
-            </p>
-            <p>
-              Una tarea fallida tampoco mueve las unidades siguientes a un modelo más caro ni incorpora agentes fuera del equipo que aprobaste.
-            </p>
-          </div>
+    <section class="ask" aria-labelledby="pregunta-titulo">
+      <div class="wrap ask-grid">
+        <div>
+          <h2 id="pregunta-titulo">Primero pregunta. Después lanza.</h2>
+          <p>Es tu cuota y tu proyecto. Ves el plan completo antes de que arranque el primer agente.</p>
+        </div>
+        <div class="term" id="term">
+          <p class="cmd"><b>/trinaxsystem</b> crea una landing para mi cafetería</p>
+          <p>Voy a lanzar 3 agentes: 2 para construir y 1 para revisar. Como máximo 2 a la vez.</p>
+          <p class="q">¿Cuáles quieres usar?</p>
+          <p class="pick red">Antigravity, gemini-4-neon, high</p>
+          <p class="pick teal">Codex, gpt-6.1-sol, high</p>
+          <p class="pick blue">Grok, grok-4.7, high</p>
+          <p class="q">Así reparto:</p>
+          <table>
+            <thead><tr><th scope="col">Tarea</th><th scope="col">Agente</th><th scope="col">Suplente</th></tr></thead>
+            <tbody>
+              <tr><td>Diseño y carta</td><td>Antigravity</td><td>Codex</td></tr>
+              <tr><td>Pedidos y pruebas</td><td>Codex</td><td>Antigravity</td></tr>
+              <tr><td>Revisión</td><td>Grok</td><td>Codex</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- Section 5: What makes it reliable -->
-    <section class="section" id="confiable" aria-labelledby="confiable-title">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="confiable-title">Qué lo hace confiable</h2>
-        </div>
-
-        <dl class="ledger">
-          <div class="ledger-row">
-            <dt>Un comando <code>check</code> como puerta</dt>
-            <dd>
-              Antes de delegar, el repositorio define un único comando <code>check</code> con los pasos que tenga tu proyecto: lint, tipos, pruebas y build. Cada unidad debe pasarlo antes de aceptarse y de nuevo al integrarse en la rama.
-            </dd>
-          </div>
-          <div class="ledger-row">
-            <dt>Un worktree por tarea paralela en Orca</dt>
-            <dd>
-              Cuando dos o más agentes escriben a la vez dentro de Orca, cada uno recibe su propio worktree de Git y archivos permitidos sin solaparse, para integrar unidad por unidad sin pisarse.
-            </dd>
-          </div>
-          <div class="ledger-row">
-            <dt>Revisión desde otro proveedor</dt>
-            <dd>
-              La revisión se asigna a un agente de un proveedor distinto al que escribió el código. Si tu equipo tiene un solo proveedor, el director usa otro de sus modelos y deja explícito que la revisión no es independiente.
-            </dd>
-          </div>
-          <div class="ledger-row">
-            <dt>Puntaje local de cada agente</dt>
-            <dd>
-              Un registro local guarda cómo rindió cada agente en tareas reales (si pasó al primer intento, cuántas correcciones necesitó y el resultado) para decidir futuras asignaciones con datos propios.
-            </dd>
-          </div>
-        </dl>
+    <section class="real" aria-labelledby="real-titulo">
+      <div class="wrap">
+        <h2 id="real-titulo">Ya pasó de verdad, en 54 minutos</h2>
+        <p class="intro">trinaxsystem armó su propio proyecto: el instalador, las pruebas y la primera versión de esta página. Estos son los tiempos medidos.</p>
+      </div>
+      <div class="run" id="run">
+        <div class="lane red"><span class="who">Antigravity</span><div class="track"><span class="note" style="--s:0;--e:.101"><em>Landing<span class="narrow"> y corrección</span></em></span><span class="note" style="--s:.132;--e:.265"><em class="wide">Corrección</em></span></div></div>
+        <div class="lane teal"><span class="who">Codex</span><div class="track"><span class="note" style="--s:0;--e:.34"><em>Instalador y 39 pruebas</em></span></div></div>
+        <div class="lane blue"><span class="who">Grok</span><div class="track"><span class="note failed" style="--s:.393;--e:.732"><em>Revisión vacía</em></span><span class="note" style="--s:.736;--e:1"><em>12 hallazgos</em></span></div></div>
+      </div>
+      <div class="wrap facts">
+        <p><strong>La primera revisión no sirvió.</strong> El pedido estaba mal hecho. Volvió al mismo agente con uno más preciso.</p>
+        <p><strong>La segunda encontró 8 problemas reales.</strong> Uno rompía la instalación y avisaba que todo había salido bien. Se corrigieron antes de publicar.</p>
       </div>
     </section>
 
-    <!-- Section 6: Installation -->
-    <section class="section section--install" id="instalacion" aria-labelledby="instalacion-title">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="instalacion-title">Instalación</h2>
-          <p class="section-intro">
-            Clona el repositorio y ejecuta el instalador. Después abre tu agente habitual y escribe <code>/trinaxsystem</code> seguido de tu pedido.
-          </p>
+    <section class="install" id="instalar" aria-labelledby="instalar-titulo">
+      <div class="wrap">
+        <h2 id="instalar-titulo">Instálalo</h2>
+        <div class="systems-tabs" id="tabs" role="tablist" aria-label="Sistema operativo" hidden>
+          <button type="button" role="tab" id="tab-unix" aria-controls="panel-unix">macOS y Linux</button>
+          <button type="button" role="tab" id="tab-windows" aria-controls="panel-windows">Windows</button>
         </div>
-
-        <div class="install-box">
-          <pre class="install-code"><code id="install-commands">git clone https://github.com/TrinaxCode/trinaxsystem.git
+        <div class="panel" id="panel-unix" aria-labelledby="tab-unix">
+          <h3>macOS y Linux</h3>
+          <div class="code"><pre><code>git clone https://github.com/TrinaxCode/trinaxsystem.git
 cd trinaxsystem
-./install.sh</code></pre>
-          <div class="install-actions">
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-copy-install
-              data-default-label="Copiar instalación"
-            >
-              Copiar instalación
-            </button>
-          </div>
+./install.sh</code></pre><button class="button copy" type="button" hidden>Copiar</button></div>
+          <p>Necesitas <code>git</code>, <code>bash</code>, Python 3 y <code>jq</code>. En macOS, también <code>coreutils</code>.</p>
         </div>
-
-        <div class="requirements">
-          <div class="req-group">
-            <h3>Requisitos</h3>
-            <p>
-              Linux o macOS, <code>git</code>, <code>bash</code>, <code>jq</code>, Python 3 y al menos uno de estos CLIs instalado con su propia cuenta: Claude Code, Codex, Grok o Antigravity. Orca es opcional.
-            </p>
-          </div>
-          <div class="req-group">
-            <h3>Cuotas y cuentas</h3>
-            <p>
-              Cada agente usa la cuota de tus propios planes. trinaxsystem no incluye cuentas ni cobra por uso: solo coordina los CLIs que ya tienes configurados.
-            </p>
-          </div>
-          <div class="req-group">
-            <h3>Antes de instalar</h3>
-            <p>
-              Los agentes que escriben código ejecutan comandos en tu computadora sin pedir permiso. Úsalo en proyectos en los que confías y lee la <a href="https://github.com/TrinaxCode/trinaxsystem#antes-de-usarlo-seguridad" rel="noopener noreferrer">sección de seguridad del README</a>.
-            </p>
-          </div>
+        <div class="panel" id="panel-windows" aria-labelledby="tab-windows">
+          <h3>Windows</h3>
+          <div class="code"><pre><code>git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><button class="button copy" type="button" hidden>Copiar</button></div>
+          <p>Ábrelo en PowerShell. Necesitas Git para Windows, Python 3 y <code>jq</code>: <code>winget install Git.Git Python.Python.3.13 jqlang.jq</code></p>
+        </div>
+        <p class="sr" id="copy-status" role="status"></p>
+        <p class="then">Después abre tu agente en un proyecto y escribe <code>/trinaxsystem</code> con tu pedido.</p>
+        <div class="notes">
+          <div class="warn"><h3>Antes de instalar</h3><p>Los agentes que escriben código ejecutan comandos en tu computadora sin pedir permiso. Úsalo en proyectos en los que confías y lee la <a href="https://github.com/TrinaxCode/trinaxsystem#antes-de-usarlo-seguridad">sección de seguridad del README</a>.</p></div>
+          <div><h3>Usa tus propias cuentas</h3><p>Necesitas al menos uno: Claude Code, Codex, Grok o Antigravity. trinaxsystem es gratis, pero cada agente gasta la cuota de tu plan.</p></div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p class="footer-credit">
-        Hecho por <a href="https://trinaxcode.com" rel="noopener noreferrer">TrinaxCode</a>
-      </p>
-      <ul class="footer-links">
-        <li>
-          <a href="https://github.com/TrinaxCode/trinaxsystem" rel="noopener noreferrer">GitHub</a>
-        </li>
-        <li>Licencia MIT</li>
-      </ul>
+  <footer>
+    <div class="wrap foot">
+      <p>Hecho por <a href="https://trinaxcode.com">TrinaxCode</a>. Licencia MIT.</p>
+      <p><a href="https://github.com/TrinaxCode/trinaxsystem">Código en GitHub</a></p>
     </div>
+    <p class="giant" aria-hidden="true">trinaxsystem</p>
   </footer>
-
-  <script src="main.js" defer></script>
 </body>
 </html>

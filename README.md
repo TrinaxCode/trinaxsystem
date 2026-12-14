@@ -4,7 +4,7 @@
 
 Abre el agente de código que prefieras (Claude Code, Codex, Grok, Antigravity...), escribe `/trinaxsystem` con tu pedido y ese agente se convierte en el director: divide el trabajo, te dice cuántos agentes va a lanzar, te pregunta cuáles usar, reparte las tareas, verifica el resultado y hace los commits.
 
-[English version](README.en.md)
+[Página y video de 38 segundos](https://trinaxcode.github.io/trinaxsystem/) | [English version](README.en.md)
 
 ## Cómo se ve
 
@@ -41,6 +41,8 @@ Es un ejemplo. Los modelos que te ofrece son los que tengas instalados en ese mo
 
 ## Instalación
 
+### Linux y macOS
+
 ```bash
 git clone https://github.com/TrinaxCode/trinaxsystem.git
 cd trinaxsystem
@@ -48,7 +50,25 @@ cd trinaxsystem
 ./install.sh
 ```
 
-Necesitas Linux o macOS, `git`, `bash`, `python3`, `jq` y al menos uno de estos programas, con tu propia cuenta: Claude Code, Codex, Grok o Antigravity. En macOS instala también `coreutils`.
+Necesitas `git`, `bash`, `python3` y `jq`. En macOS instala también `coreutils`.
+
+### Windows
+
+En PowerShell:
+
+```powershell
+winget install Git.Git Python.Python.3.13 jqlang.jq   # solo lo que te falte
+git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+powershell -ExecutionPolicy Bypass -File install.ps1 -DryRun      # muestra lo que haría
+powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath
+```
+
+Usa el Git Bash que viene con Git para Windows; no necesitas WSL ni permisos de administrador. `-AddToPath` agrega `%USERPROFILE%\.local\bin` a tu PATH: abre una terminal nueva después.
+
+### En todos
+
+Necesitas al menos uno de estos programas, con tu propia cuenta: Claude Code, Codex, Grok o Antigravity.
 
 El instalador guarda en `~/.trinaxsystem-backup/` todo lo que reemplaza.
 
@@ -82,7 +102,7 @@ Se integra, si las tienes, con las skills `orchestration` de Orca y `judgment-da
 | `docs/` | La página del proyecto |
 | `tests/` | Pruebas con agentes simulados: no gastan cuota |
 
-`make check` corre todas las verificaciones.
+`make check` corre todas las verificaciones en Linux y macOS. `tests/windows.ps1` prueba Windows. GitHub Actions corre ambas en cada cambio, siempre con agentes simulados.
 
 ## Licencia
 

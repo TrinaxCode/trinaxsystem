@@ -4,7 +4,7 @@
 
 Open the coding agent you prefer (Claude Code, Codex, Grok, Antigravity...), type `/trinaxsystem` with your request, and that agent becomes the lead: it splits the work, tells you how many agents it will launch, asks which ones to use, assigns the tasks, verifies the result and commits.
 
-[Versión en español](README.md)
+[Website and 38-second video, in Spanish](https://trinaxcode.github.io/trinaxsystem/) | [Versión en español](README.md)
 
 ## What it does
 
@@ -17,6 +17,8 @@ Open the coding agent you prefer (Claude Code, Codex, Grok, Antigravity...), typ
 
 ## Install
 
+### Linux and macOS
+
 ```bash
 git clone https://github.com/TrinaxCode/trinaxsystem.git
 cd trinaxsystem
@@ -24,7 +26,25 @@ cd trinaxsystem
 ./install.sh
 ```
 
-You need Linux or macOS, `git`, `bash`, `python3`, `jq`, and at least one of these CLIs with your own account: Claude Code, Codex, Grok or Antigravity. On macOS install `coreutils` too.
+You need `git`, `bash`, `python3` and `jq`. On macOS install `coreutils` too.
+
+### Windows
+
+In PowerShell:
+
+```powershell
+winget install Git.Git Python.Python.3.13 jqlang.jq   # only what is missing
+git clone https://github.com/TrinaxCode/trinaxsystem.git
+cd trinaxsystem
+powershell -ExecutionPolicy Bypass -File install.ps1 -DryRun      # shows what it would do
+powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath
+```
+
+It uses the Git Bash that comes with Git for Windows; you need neither WSL nor administrator rights. `-AddToPath` adds `%USERPROFILE%\.local\bin` to your PATH: open a new terminal afterwards.
+
+### Everywhere
+
+You need at least one of these CLIs with your own account: Claude Code, Codex, Grok or Antigravity.
 
 Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
 
@@ -50,7 +70,7 @@ It integrates, when present, with Orca's `orchestration` skill and the `judgment
 
 ## Development
 
-`make check` runs the linters and the tests. The tests use fake agents and spend no quota.
+`make check` runs the linters and the tests. `tests/windows.ps1` tests Windows. GitHub Actions runs both on every change. The tests use fake agents and spend no quota.
 
 ## License
 
