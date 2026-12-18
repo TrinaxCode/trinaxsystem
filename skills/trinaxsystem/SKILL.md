@@ -1,6 +1,6 @@
 ---
 name: trinaxsystem
-description: "Autonomous multi-model build flow for client systems, run by whichever AI is orchestrating. Use for: /trinaxsystem, trinaxsystem, new project, nuevo proyecto, client brief, build me a system, creame un sistema, feedback on client app, I don't like the UI, no me gusta la UI."
+description: "Autonomous multi-model build flow for client systems, run by whichever AI is orchestrating. Use only when the user names it: /trinaxsystem, trinaxsystem, client brief, feedback on client app."
 ---
 
 # trinaxsystem
