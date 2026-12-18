@@ -107,7 +107,7 @@ It uses the Git Bash that comes with Git for Windows; you need neither WSL nor a
 
 ### Everywhere
 
-You need at least one of these CLIs with your own account: Claude Code, Codex, Grok, Antigravity or Command Code. Command Code gives you DeepSeek and other open models; the catalog says which plan each one needs.
+You need at least one of these CLIs with your own account: Claude Code, Codex, Grok, Antigravity or Command Code. Command Code gives you DeepSeek and other open models; the catalog says which plan each one needs. DeepSeek Harness can lead too: it reads the skill from `~/.agents/skills`, and the installer tells you so.
 
 Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
 

@@ -8,7 +8,7 @@ from _support import IsolatedTestCase, ROOT, snapshot
 
 CONFIGS = (
     ".claude", ".codex", ".gemini/config", ".config/opencode",
-    ".pi/agent", ".copilot",
+    ".pi/agent", ".copilot", ".commandcode", ".cursor",
 )
 
 
@@ -21,7 +21,10 @@ class InstallTests(IsolatedTestCase):
 
     def backups(self, relative):
         base = self.home / ".trinaxsystem-backup"
-        return sorted(base.glob("*/" + relative)) if base.exists() else []
+        # glob() skips dangling symlinks on older Pythons, so test with lexists.
+        if not base.exists():
+            return []
+        return sorted(path for path in (run / relative for run in base.iterdir()) if os.path.lexists(path))
 
     def test_fresh_install_links_existing_agents_and_copies_assets(self):
         for config in (*CONFIGS, ".grok"):

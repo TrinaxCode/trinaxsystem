@@ -149,13 +149,16 @@ link_skill() {
 }
 
 copy_skill
-for config in .claude .codex .gemini/config .config/opencode .pi/agent .copilot; do
+for config in .claude .codex .gemini/config .config/opencode .pi/agent .copilot .commandcode .cursor; do
   if [ -d "$destination_home/$config" ]; then
     link_skill "$destination_home/$config/skills/trinaxsystem"
   fi
 done
 if [ -d "$destination_home/.grok" ]; then
   printf 'Grok reads ~/.agents/skills directly; no extra link is needed.\n'
+fi
+if [ -d "$destination_home/.dsh" ]; then
+  printf 'DeepSeek Harness reads ~/.agents/skills directly; no extra link is needed.\n'
 fi
 
 binary="$destination_home/.local/bin/ai-fallback"
@@ -179,7 +182,7 @@ fi
 
 printf '\nAgent CLIs found:'
 found=0
-for cli in claude codex grok agy command-code; do
+for cli in claude codex grok agy command-code dsh; do
   if command -v "$cli" >/dev/null 2>&1; then printf ' %s' "$cli"; found=1; fi
 done
 if [ "$found" = 0 ]; then printf ' none'; fi

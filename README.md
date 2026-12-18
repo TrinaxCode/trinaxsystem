@@ -107,7 +107,7 @@ Usa el Git Bash que viene con Git para Windows; no necesitas WSL ni permisos de 
 
 ### En todos
 
-Necesitas al menos uno de estos programas, con tu propia cuenta: Claude Code, Codex, Grok, Antigravity o Command Code. Con Command Code puedes usar DeepSeek y otros modelos abiertos; el catálogo indica qué plan necesita cada uno.
+Necesitas al menos uno de estos programas, con tu propia cuenta: Claude Code, Codex, Grok, Antigravity o Command Code. Con Command Code puedes usar DeepSeek y otros modelos abiertos; el catálogo indica qué plan necesita cada uno. DeepSeek Harness también puede dirigir: lee la skill desde `~/.agents/skills`, y el instalador te lo avisa.
 
 El instalador guarda en `~/.trinaxsystem-backup/` todo lo que reemplaza.
 
