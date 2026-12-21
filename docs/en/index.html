@@ -199,14 +199,6 @@
       </div>
     </section>
 
-        <section class="orca" id="orca" aria-labelledby="orca-titulo">
-      <div class="wrap">
-        <h2 id="orca-titulo">Better with Orca</h2>
-        <p class="intro"><a href="https://github.com/stablyai/orca">Orca</a> is an open-source IDE for running several agents at once. Each parallel task works in its own worktree, and trinaxsystem merges them one at a time. It also works without Orca, but then the agents share the folder.</p>
-        <a class="shot" href="https://github.com/stablyai/orca"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../media/orca/orchestration.poster.jpg"><img src="../media/orca/orchestration.webp" alt="Orca: a coordinator agent splits a task between two worker agents and reports their results" width="960" height="600" loading="lazy" decoding="async"></picture></a>
-        <p class="credit">Animation from the Orca repository (MIT license). <a href="https://github.com/stablyai/orca">See Orca on GitHub</a></p>
-      </div>
-    </section>
     <section class="install" id="install" aria-labelledby="instalar-titulo">
       <div class="wrap">
         <h2 id="instalar-titulo">Install it</h2>
@@ -235,6 +227,23 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><but
           <div class="warn"><h3>Before you install</h3><p>The agents that write code run commands on your computer without asking. Use it on projects you trust and read the <a href="https://github.com/TrinaxCode/trinaxsystem/blob/main/README.en.md#read-this-first-security">security section of the README</a>.</p></div>
           <div><h3>Use your own accounts</h3><p>You need at least one: Claude Code, Codex, Grok, Antigravity or Command Code (DeepSeek and other open models). DeepSeek Harness can lead too: it reads the skill from ~/.agents/skills. trinaxsystem is free, but each agent spends the quota of your plan. Before assigning work it checks how much each one has left and spares the one that is running out.</p></div>
         </div>
+      </div>
+    </section>
+    <section class="orca" id="orca" aria-labelledby="orca-titulo">
+      <div class="wrap">
+        <a class="brand" href="https://orca.dev">
+          <img src="../media/orca/logo.svg" alt="" width="63" height="40">
+          <span class="name">Orca</span>
+          <span class="site">orca.dev <span aria-hidden="true">↗</span></span>
+        </a>
+        <h2 id="orca-titulo">Better with Orca</h2>
+        <p class="intro"><a href="https://orca.dev">Orca</a> is an open-source IDE for running several agents at once. Each parallel task works in its own worktree, and trinaxsystem merges them one at a time. It also works without Orca, but then the agents share the folder.</p>
+        <div class="actions">
+          <a class="button" href="https://orca.dev">Orca website</a>
+          <a class="button quiet" href="https://github.com/stablyai/orca">See on GitHub</a>
+        </div>
+        <a class="shot" href="https://orca.dev"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../media/orca/orchestration.poster.jpg"><img src="../media/orca/orchestration.webp" alt="Orca: a coordinator agent splits a task between two worker agents and reports their results" width="960" height="600" loading="lazy" decoding="async"></picture></a>
+        <p class="credit">Orca logo and animation from the Orca repository (MIT license). <a href="https://orca.dev">orca.dev</a> · <a href="https://github.com/stablyai/orca">GitHub</a></p>
       </div>
     </section>
     <section class="faq" aria-labelledby="faq-titulo">

@@ -140,8 +140,14 @@ h1 span:nth-child(4) { animation-delay: 0.27s; }
 .facts strong { display: block; font: 800 1.6rem/1.15 var(--display); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
 
 .orca { background: var(--raise); padding-block: clamp(4rem, 9vw, 8rem); }
+.orca .brand { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.85rem; min-height: 44px; margin-bottom: 1.25rem; color: var(--paper); text-decoration: none; }
+.orca .brand img { display: block; width: auto; height: 2.5rem; }
+.orca .brand .name { font: 800 2rem/1 var(--display); letter-spacing: -0.035em; }
+.orca .brand .site { font-size: 1rem; font-weight: 600; color: var(--amber); }
+.orca .brand:hover .name { color: var(--amber); }
 .orca .intro { max-width: 44rem; margin-top: 1rem; }
 .orca .intro a, .orca .credit a { color: var(--amber); }
+.orca .actions { margin-top: 2rem; }
 .orca .shot { display: block; width: min(100%, 60rem); margin-top: clamp(2rem, 4vw, 3rem); border-radius: 8px; overflow: hidden; background: var(--night); }
 .orca .shot img { display: block; width: 100%; height: auto; }
 .orca .credit { margin-top: 1rem; font-size: 0.95rem; color: var(--muted); }
