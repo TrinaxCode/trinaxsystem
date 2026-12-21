@@ -28,6 +28,8 @@ cd trinaxsystem
 
 On Windows use `install.ps1`: the steps are in [Install](#install). Then open your agent in a project and type `/trinaxsystem` with your request.
 
+> **Works best with [Orca](https://github.com/stablyai/orca).** Orca is an open-source IDE for running several agents at once, each in its own worktree. With Orca, trinaxsystem hands out parallel tasks without the agents sharing a folder and merges them one at a time. It also works without Orca: see [With and without Orca](#with-and-without-orca).
+
 ## See it work
 
 We recorded a real run. The request: add the menu with prices and an order calculator to the website of a coffee shop, with 10% off from 3 coffees. The run took 19 minutes with three agents; the review alone took more than 10.
@@ -127,7 +129,9 @@ Each agent spends the quota of **your** plans. Three agents use more than one. F
 
 ## With and without Orca
 
-Inside [Orca](https://github.com/stablyai/orca), each parallel task works in its own worktree and the lead merges them one at a time. Outside Orca it uses `ai-fallback`, included here, and the agents share the folder without touching the same files.
+trinaxsystem works best with [Orca](https://github.com/stablyai/orca) (open source). Inside Orca, each parallel task works in its own worktree and the lead merges them one at a time: two agents never write in the same folder. Outside Orca it uses `ai-fallback`, included here, and the agents share the folder without touching the same files. It stays complete, just without that isolation.
+
+To install Orca, follow the instructions in its [repository](https://github.com/stablyai/orca). trinaxsystem does not need it to work.
 
 It integrates, when present, with Orca's `orchestration` skill and the `judgment-day` skill from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai). They are not part of this repository.
 

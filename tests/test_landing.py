@@ -7,7 +7,7 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 BASE = "https://trinaxcode.github.io/trinaxsystem/"
-TRANSLATED = {"lang", "content", "href", "src", "poster", "alt", "aria-label", "data-task", "data-from", "data-end", "hreflang", "style"}
+TRANSLATED = {"lang", "content", "href", "src", "srcset", "poster", "alt", "aria-label", "data-task", "data-from", "data-end", "hreflang", "style"}
 ANCHORS = {"contenido": "content", "instalar": "install", "prueba": "try", "corrida": "run-recording"}
 
 

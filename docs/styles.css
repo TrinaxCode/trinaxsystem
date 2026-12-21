@@ -139,7 +139,14 @@ h1 span:nth-child(4) { animation-delay: 0.27s; }
 .facts { display: grid; gap: 1.5rem 4rem; margin-top: 3rem; font-size: 1.25rem; }
 .facts strong { display: block; font: 800 1.6rem/1.15 var(--display); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
 
-.install { background: var(--raise); padding-block: clamp(4rem, 9vw, 8rem); }
+.orca { background: var(--raise); padding-block: clamp(4rem, 9vw, 8rem); }
+.orca .intro { max-width: 44rem; margin-top: 1rem; }
+.orca .intro a, .orca .credit a { color: var(--amber); }
+.orca .shot { display: block; width: min(100%, 60rem); margin-top: clamp(2rem, 4vw, 3rem); border-radius: 8px; overflow: hidden; background: var(--night); }
+.orca .shot img { display: block; width: 100%; height: auto; }
+.orca .credit { margin-top: 1rem; font-size: 0.95rem; color: var(--muted); }
+
+.install { background: var(--night); padding-block: clamp(4rem, 9vw, 8rem); }
 .systems-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
 .systems-tabs button { min-height: 52px; padding: 0.5rem 1.5rem; border: 0; border-radius: 4px 4px 0 0; background: transparent; color: var(--paper); font: 700 1.125rem "Instrument Sans", system-ui, sans-serif; cursor: pointer; }
 .systems-tabs button:hover { color: var(--amber); }
