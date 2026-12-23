@@ -186,16 +186,22 @@ class FallbackTests(IsolatedTestCase):
     def pairs(self, call):
         return list(zip(call["args"], call["args"][1:]))
 
-    def test_opencode_gets_model_variant_and_deny_rules_for_each_mode(self):
+    def test_opencode_readonly_ignores_project_config_and_only_reads(self):
         _, call = self.run_one("opencode:opencode-go/deepseek-v4.1-flash@high", "readonly")
-        for pair in (("-m", "opencode-go/deepseek-v4.1-flash"), ("--variant", "high"), ("--agent", "plan")):
+        for pair in (("-m", "opencode-go/deepseek-v4.1-flash"), ("--variant", "high"), ("--agent", "trinax-readonly")):
             self.assertIn(pair, self.pairs(call))
         self.assertNotIn("--auto", call["args"])
-        self.assertEqual(call["permission"], {"edit": "deny", "bash": "deny", "task": "deny"})
+        self.assertEqual(call["no_project_config"], "1")
+        rules = call["config"]["agent"]["trinax-readonly"]["permission"]
+        self.assertEqual(rules.pop("*"), "deny")
+        self.assertEqual(rules, {"read": "allow", "grep": "allow", "glob": "allow", "list": "allow"})
+
+    def test_opencode_writer_builds_and_is_denied_commits(self):
         _, call = self.run_one("opencode", "implement")
         self.assertIn(("--agent", "build"), self.pairs(call))
         self.assertIn("--auto", call["args"])
         self.assertNotIn("-m", call["args"])
+        self.assertIsNone(call["no_project_config"])
         self.assertEqual(call["permission"]["bash"]["git push*"], "deny")
 
     def test_pi_only_gets_reading_tools_when_readonly(self):

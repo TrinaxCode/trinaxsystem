@@ -29,6 +29,8 @@ with open(os.environ["FAKE_LOG"], "a") as handle:
     call = {"cli": name, "args": args, "prompt": prompt}
     if name == "opencode":
         call["permission"] = json.loads(os.environ.get("OPENCODE_PERMISSION", "null"))
+        call["config"] = json.loads(os.environ.get("OPENCODE_CONFIG_CONTENT", "null"))
+        call["no_project_config"] = os.environ.get("OPENCODE_DISABLE_PROJECT_CONFIG")
     if "--patch" in args:
         call["patch"] = Path(args[args.index("--patch") + 1]).read_text()
     handle.write(json.dumps(call) + "\n")

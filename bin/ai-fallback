@@ -349,11 +349,19 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
       fi
       return $rc ;;
     opencode)
-      # A deny rule holds even with --auto, which approves everything else.
-      local deny='{"bash":{"git commit*":"deny","git push*":"deny"}}' agent=build auto=--auto
-      if [ "$MODE" != implement ]; then deny='{"edit":"deny","bash":"deny","task":"deny"}' agent=plan auto=""; fi
-      OPENCODE_PERMISSION="$deny" timeout --kill-after=30 "$TIMEOUT" opencode run ${m:+-m "$m"} ${e:+--variant "$e"} \
-        --agent "$agent" $auto <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+      if [ "$MODE" = implement ]; then
+        # The denials only prevent accidents: the project's own config can undo them.
+        OPENCODE_PERMISSION='{"bash":{"git commit*":"deny","git push*":"deny"}}' timeout --kill-after=30 "$TIMEOUT" \
+          opencode run ${m:+-m "$m"} ${e:+--variant "$e"} --agent build --auto \
+          <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt"
+      else
+        # A project can override permissions and load plugins: leave its config
+        # out, and run an agent of our own that may only read.
+        OPENCODE_DISABLE_PROJECT_CONFIG=1 \
+          OPENCODE_CONFIG_CONTENT='{"agent":{"trinax-readonly":{"mode":"primary","permission":{"*":"deny","read":"allow","grep":"allow","glob":"allow","list":"allow"}}}}' \
+          timeout --kill-after=30 "$TIMEOUT" opencode run ${m:+-m "$m"} ${e:+--variant "$e"} --agent trinax-readonly \
+          <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt"
+      fi ;;
     pi)
       # Pi has no permission prompts: a readonly run only gets the reading tools.
       local only=()
