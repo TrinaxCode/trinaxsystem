@@ -17,6 +17,8 @@ What to recommend in the team question when there is no saved team. Once the use
 
 Drop the agents that are not installed, and recommend only as many as the job needs.
 
+**OpenCode, Pi, Copilot and DeepSeek Harness** run whatever their user configured, so offer the models the catalog lists for them. A model with efforts `-` is written `agent:model@default`, such as `copilot:auto@default`. The vendor of a model is its maker (`opencode/deepseek-...` is DeepSeek). Free OpenCode models are marked `free`: good for exploration and an extra review. Their catalogs can be long: show the user their saved and configured models, not the whole list.
+
 **Command Code** sells models of many vendors under one plan, so its triples need two checks:
 
 - **Plan.** The catalog ends each of its lines with the lowest plan that includes the model (`plan:go` is the cheapest). Recommend only `plan:go` models unless the user says they have a higher plan.
@@ -39,6 +41,8 @@ Drop the agents that are not installed, and recommend only as many as the job ne
 - Quota decides who, never how well: a high-risk task goes to the next strongest model with quota, and a review still comes from another vendor. When the only suitable agents are `LOW`, tell the user when they reset and ask whether to wait or to add another agent.
 - Read it again before each phase and before launching a heavy task (`scripts/quota.py codex grok` reads only those). Tell the user when it changes an assignment.
 
+OpenCode, Pi and DeepSeek Harness bill through whichever provider they are set to, so it does not read them: treat them as `unknown`.
+
 It needs network access and, for Grok and Command Code, a terminal: a sandboxed shell or Windows gives `unknown` for them.
 
 ## Assign each task
@@ -46,7 +50,7 @@ It needs network access and, for Grok and Command Code, a terminal: a sandboxed 
 Leave out the agents whose quota does not fit the task. Then apply in order; the first rule that decides wins:
 
 1. **High risk** (authentication, authorization, user data, payments, migrations, concurrency): the strongest model of the team, test-first, one writer at a time on those files.
-2. **Review**: an agent from a different vendor than the one that wrote the code. In Command Code the vendor is the maker of the model (`deepseek/...`), not Command Code. With a single-vendor team, use another of its models and say that the review is not independent.
+2. **Review**: an agent from a different vendor than the one that wrote the code. In Command Code, OpenCode, Pi and Copilot the vendor is the maker of the model, not the program. With a single-vendor team, use another of its models and say that the review is not independent.
 3. **Exploration and research**: the cheapest agent of the team. Read-only, evidence as `path:line` or URL.
 4. **Evidence**: the agent with the best `score.py report` for that kind of task, once it has enough tasks to judge.
 5. **Otherwise** the table above, spreading parallel tasks over different agents so that one quota does not stop them all.
@@ -94,6 +98,8 @@ Take agent, model and effort from the assigned triple:
 | `antigravity · gemini-4-neon · medium` | `--agent antigravity --model gemini-4-neon-medium` (the effort is part of the model id; omit `--effort`) |
 
 - **`command-code` is not launched as an Orca worker**: Orca cannot set its model or effort. Run it with `ai-fallback` (see Shell below) from your own shell, in the background, with the triple and its fallbacks in `--chain`. When another writer runs at the same time, give it its own worktree first, run `ai-fallback` from that folder, and bring it back like any other unit: `orca worktree create --name <unit> --base-branch "$(git rev-parse HEAD)" --setup run --json`.
+- **`opencode` is not launched as an Orca worker either** (its effort needs OpenCode 2): run it with `ai-fallback` the same way.
+- `pi`: `--agent pi --model deepseek/deepseek-flash --effort high`. `dsh`: `--agent dsh --model deepseek-official/deepseek-flash --effort high`. `copilot`: `--agent copilot --model <id> --effort <effort>`; with model `auto`, omit both. With `@default`, omit `--effort`.
 - If Orca rejects a model id, check `orca agent models --agent <agent>`.
 - Move to the task's fallback only when the worker does not start or reports that it could not work. After a failed start, read what the command prints before launching anything else.
 - At most about 4 workers at once. Keep edit surfaces disjoint even across worktrees: it is what makes the merges clean. Orca wakes you when they report.
@@ -128,6 +134,7 @@ ai-fallback --mode readonly --chain grok:grok-4.7@high --prompt-file review.md
 - From PowerShell or cmd on Windows, keep `"`, `&`, `|`, `<`, `>`, `^` and `%` out of the arguments, because cmd would interpret them. Free text goes in the prompt file.
 - A run can take up to 30 minutes per provider: run it in the background if your shell limits foreground time, and wait for it to finish.
 - Always pass `--surfaces` for implementation; it is required when several writers share a tree.
+- Readonly is enforced by each CLI: a sandbox (Codex, DeepSeek Harness), denied tools (OpenCode, Copilot), only reading tools (Claude, Pi) or plan mode. Pi and Command Code writers have no permission limits at all.
 - Output starts with `AI_FALLBACK provider=<p> model=<m> attempts=<n>`, plus `effort=<e>` when the triple sets one; stderr lists skipped providers. Exit 3 means the chain is exhausted: mark the unit blocked and report it.
 
 ## Review

@@ -16,21 +16,26 @@ Default chains:  implement  gemini,sonnet,sol,grok
 Default timeout: 1800 seconds per provider (both modes)
 Providers:       gemini|antigravity (agy), sonnet|opus|claude (claude),
                  sol|codex (codex), grok (grok),
-                 command-code (command-code)
+                 command-code (command-code), opencode (opencode),
+                 pi (pi), copilot (copilot), dsh (dsh, DeepSeek Harness)
 Chain entries:   provider[:model[@effort]], for example
                  codex:gpt-6.2-sol@medium,claude:claude-sonnet-5-5@high
                  Without a model the provider's default is used; without an
-                 effort the CLI's own default applies. The chain holds exactly
-                 the entries given: nothing else is tried.
+                 effort, or with "@default", the CLI's own default applies.
+                 The chain holds exactly the entries given: nothing else is tried.
 --list-models    Print "agent<TAB>model<TAB>efforts" for every installed CLI.
-                 Command Code adds "<TAB>plan:<lowest plan with that model>".
+                 Command Code adds "<TAB>plan:<lowest plan with that model>"
+                 and OpenCode adds "<TAB>free" to its free models. Efforts "-"
+                 means the model has none: write it with "@default".
 --surfaces       Space-separated git pathspecs, relative to the repository root.
                  In implement mode an attempt that changes nothing inside them
                  counts as unavailable. Git-ignored files are not detected.
                  A path with spaces needs a wildcard: "src/my?file.ts".
 Env overrides:   AI_CHAIN_IMPLEMENT, AI_CHAIN_READONLY,
                  AI_MODEL_GEMINI, AI_MODEL_SONNET, AI_MODEL_OPUS,
-                 AI_MODEL_SOL, AI_MODEL_GROK, AI_MODEL_COMMAND_CODE
+                 AI_MODEL_SOL, AI_MODEL_GROK, AI_MODEL_COMMAND_CODE,
+                 AI_MODEL_OPENCODE, AI_MODEL_PI, AI_MODEL_COPILOT, AI_MODEL_DSH,
+                 AI_CATALOG_WAIT (seconds --list-models waits for pi and Copilot)
 Output:          first line "AI_FALLBACK provider=<p> model=<m> attempts=<n>",
                  plus " effort=<e>" when the entry sets one
 Exit codes:      0 ok, 2 usage error, 3 all providers exhausted
@@ -44,10 +49,44 @@ esac
 native_path() { if [ "$WINDOWS" = 1 ]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 die_usage() { echo "$PROG: $*" >&2; usage_text >&2; exit 2; }
 
-# Live catalog of the installed CLIs. Claude has no list command, so its models
-# are kept here by hand.
+# OpenCode prints "provider/model" lines, each followed by that model as JSON.
+opencode_models() {
+  timeout --kill-after=30 60 opencode models --verbose 2>/dev/null </dev/null | tr -d '\r' |
+    awk '/^\{/,/^\}/' | jq -r '["opencode", .providerID + "/" + .id,
+      ((.variants // {}) | keys_unsorted | if length == 0 then "-" else join(",") end)]
+      + (if .providerID == "opencode" and .cost.input == 0 and .cost.output == 0 then ["free"] else [] end)
+      | @tsv'
+}
+# Pi and Copilot list their models only through their server mode, which answers
+# while its input stays open. The levels of Pi follow its own rule: a null hides
+# one, and xhigh and max exist only when the map names them.
+pi_models() {
+  { printf '{"id":"1","type":"get_available_models"}\n'; sleep "${AI_CATALOG_WAIT:-8}"; } |
+    timeout --kill-after=30 60 pi --mode rpc --no-session 2>/dev/null | tr -d '\r' |
+    jq -rR 'fromjson? | select(.command == "get_available_models") | .data.models[]
+      | . as $m | (if .reasoning then
+          [("off", "minimal", "low", "medium", "high", "xhigh", "max") as $level
+           | ($m.thinkingLevelMap // {}) as $map
+           | select(if $map | has($level) then $map[$level] != null else $level != "xhigh" and $level != "max" end)
+           | $level] | join(",")
+        else "-" end) as $levels | ["pi", .provider + "/" + .id, $levels] | @tsv'
+}
+copilot_models() {
+  local request='{"jsonrpc":"2.0","id":1,"method":"models.list","params":{}}'
+  { printf 'Content-Length: %d\r\n\r\n%s' "${#request}" "$request"; sleep "${AI_CATALOG_WAIT:-8}"; } |
+    timeout --kill-after=30 60 copilot --headless --stdio --no-auto-update --log-level none 2>/dev/null |
+    tr -d '\r' | sed 's/Content-Length:.*$//' |
+    jq -rR 'fromjson? | select(.id == 1) | .result
+      | (if any(.auto.tiers[]?; .status.enabled) then ["copilot", "auto", "-"] else empty end),
+        (.models[]? | select(.policy.state != "disabled")
+         | ["copilot", .id, ((.supportedReasoningEfforts // []) | if length == 0 then "-" else join(",") end)])
+      | @tsv'
+}
+
+# Live catalog of the installed CLIs. Claude and DeepSeek Harness have no list
+# command, so their models are kept here by hand.
 list_models() {
-  local c
+  local c slow
   if command -v agy >/dev/null 2>&1; then
     agy models 2>/dev/null </dev/null | tr -d '\r' | cut -f1 | awk '
       !/^[a-z0-9][a-z0-9._-]*$/ { next }
@@ -82,6 +121,21 @@ list_models() {
          "plan:" + ((.minimumPlan // "unknown") | sub("^individual-"; ""))] | @tsv' "${c:-/nonexistent}" ||
       echo "$PROG: could not read the Command Code catalog (run 'command-code --list-models' once; jq is needed)" >&2
   fi
+  if command -v dsh >/dev/null 2>&1; then
+    for c in deepseek-flash deepseek-v4-pro; do printf 'dsh\t%s\toff,low,high,max\n' "$c"; done
+  fi
+  # These take seconds each: ask them at the same time.
+  slow=$(mktemp -d "${TMPDIR:-/tmp}/ai-fallback.XXXXXX") || return 0
+  for c in opencode pi copilot; do
+    command -v "$c" >/dev/null 2>&1 && "${c}_models" >"$slow/$c" &
+  done
+  wait
+  for c in opencode pi copilot; do
+    [ -f "$slow/$c" ] || continue
+    if [ -s "$slow/$c" ]; then cat "$slow/$c"
+    else echo "$PROG: could not read the $c catalog (is it logged in? jq is needed)" >&2; fi
+  done
+  rm -rf "$slow"
 }
 
 MODE="" PROMPT_FILE="" CHAIN="" TIMEOUT="" SURFACES="" HAS_SURFACES=0
@@ -124,11 +178,12 @@ CHAIN_LIST=${CHAIN//,/ }
 set -- $CHAIN_LIST
 [ $# -gt 0 ] || die_usage "empty chain"
 case ",${CHAIN//[[:space:]]/}," in *,,*) die_usage "empty entry in chain '$CHAIN'" ;; esac
-ENTRY_RE='^([a-z]+(-[a-z]+)*)(:([A-Za-z0-9][A-Za-z0-9._/-]*)(@([a-z]+))?)?$'
+ENTRY_RE='^([a-z]+(-[a-z]+)*)(:([A-Za-z0-9][A-Za-z0-9._:/-]*)(@([a-z]+))?)?$'
 parse_entry() { # $1 = provider[:model[@effort]]; sets P, M and E
   [[ "$1" =~ $ENTRY_RE ]] || return 1
   P="${BASH_REMATCH[1]}" M="${BASH_REMATCH[4]}" E="${BASH_REMATCH[6]}"
   [ -n "$M" ] || M=$(model_for "$P")
+  [ "$E" != default ] || E=""
   # agy encodes the effort as a model suffix.
   if [ -n "$E" ] && [ "$(cli_for "$P")" = agy ]; then
     [[ "$M" =~ ^(.+)-(none|low|medium|high|xhigh|max)$ ]] && M="${BASH_REMATCH[1]}"
@@ -143,9 +198,14 @@ model_for() {
     sol|codex) echo "${AI_MODEL_SOL:-gpt-6.1-sol}" ;;
     grok) echo "${AI_MODEL_GROK:-grok-4.7}" ;;
     command-code) echo "${AI_MODEL_COMMAND_CODE:-deepseek/deepseek-v4.1-flash}" ;;
+    # Empty: the model configured in that CLI.
+    opencode) echo "${AI_MODEL_OPENCODE:-}" ;;
+    pi) echo "${AI_MODEL_PI:-}" ;;
+    copilot) echo "${AI_MODEL_COPILOT:-}" ;;
+    dsh) echo "${AI_MODEL_DSH:-deepseek-flash}" ;;
   esac
 }
-cli_for() { case "$1" in gemini|antigravity) echo agy ;; sonnet|opus|claude) echo claude ;; sol|codex) echo codex ;; grok) echo grok ;; command-code) echo command-code ;; esac; }
+cli_for() { case "$1" in gemini|antigravity) echo agy ;; sonnet|opus|claude) echo claude ;; sol|codex) echo codex ;; grok) echo grok ;; command-code) echo command-code ;; opencode|pi|copilot|dsh) echo "$1" ;; esac; }
 for entry in "$@"; do
   parse_entry "$entry" || die_usage "invalid chain entry '$entry' (provider[:model[@effort]])"
   [ -n "$(cli_for "$P")" ] || die_usage "unknown provider '$P' in chain"
@@ -288,6 +348,32 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
         rmdir .commandcode/taste .commandcode 2>/dev/null
       fi
       return $rc ;;
+    opencode)
+      # A deny rule holds even with --auto, which approves everything else.
+      local deny='{"bash":{"git commit*":"deny","git push*":"deny"}}' agent=build auto=--auto
+      if [ "$MODE" != implement ]; then deny='{"edit":"deny","bash":"deny","task":"deny"}' agent=plan auto=""; fi
+      OPENCODE_PERMISSION="$deny" timeout --kill-after=30 "$TIMEOUT" opencode run ${m:+-m "$m"} ${e:+--variant "$e"} \
+        --agent "$agent" $auto <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+    pi)
+      # Pi has no permission prompts: a readonly run only gets the reading tools.
+      local only=()
+      [ "$MODE" = implement ] || only=(--tools "read,grep,find,ls" --no-mcp)
+      timeout --kill-after=30 "$TIMEOUT" pi -p --no-session --no-approve ${m:+--model "$m"} ${e:+--thinking "$e"} \
+        ${only[@]+"${only[@]}"} <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+    copilot)
+      local rules
+      if [ "$MODE" = implement ]; then rules=(--allow-all-tools "--deny-tool=shell(git commit)" "--deny-tool=shell(git push)")
+      else rules=(--deny-tool=write --deny-tool=shell --disable-builtin-mcps); fi
+      timeout --kill-after=30 "$TIMEOUT" copilot -s --no-ask-user --no-auto-update ${m:+--model "$m"} \
+        ${e:+--reasoning-effort "$e"} "${rules[@]}" <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
+    dsh)
+      # Its model is a profile setting: override it for this run only. It runs in
+      # its own sandbox, limited to this folder when it writes.
+      if [ "$MODE" = implement ]; then mode=workspace-write; else mode=read-only; fi
+      { printf -- '- id: agent-default-model\n  config:\n    provider: deepseek-official\n    model: "%s"\n' "$m"
+        [ -z "$e" ] || printf '    reasoningEffort: %s\n' "$e"; } >"$WORK/model.yml"
+      timeout --kill-after=30 "$TIMEOUT" dsh --profile headless --patch "$(native_path "$WORK/model.yml")" \
+        --permission-mode "$mode" --approval-policy never - <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt" ;;
   esac
 }
 
@@ -297,11 +383,11 @@ UNAVAILABLE_RE='no output produced|auto-denied|cannot prompt for|cannot ask for 
 SHORT_OUTPUT_BYTES=600
 
 error_label() { # classify a non-zero exit, only for the report
-  if cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'rate.?limit|\b429\b|quota|usage limit|(out of|insufficient) credits'; then
+  if grep -qiE 'rate.?limit|\b429\b|quota|usage limit|(out of|insufficient) credits' "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null; then
     echo " [quota/rate limit]"
-  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'model.{0,80}(not found|not supported|unknown|invalid|does not exist|may not exist)|(unknown|invalid) model|model_not_in_plan'; then
+  elif grep -qiE 'model.{0,80}(not found|not supported|unknown|invalid|does not exist|may not exist)|(unknown|invalid) model|model .{0,80}is not available|model_not_in_plan' "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null; then
     echo " [model unavailable]"
-  elif cat "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null | grep -qiE 'unauthori[sz]ed|\b401\b|not logged in|authentication'; then
+  elif grep -qiE 'unauthori[sz]ed|\b401\b|not logged in|authentication' "$WORK/err.txt" "$WORK/out.txt" 2>/dev/null; then
     echo " [authentication]"
   fi
 }
@@ -344,13 +430,13 @@ for entry in "$@"; do
     fi
   fi
   if [ -z "$reason" ]; then
-    printf 'AI_FALLBACK provider=%s model=%s attempts=%d%s\n' "$p" "$m" "$attempts" "${effort:+ effort=$effort}"
+    printf 'AI_FALLBACK provider=%s model=%s attempts=%d%s\n' "$p" "${m:-default}" "$attempts" "${effort:+ effort=$effort}"
     cat "$WORK/out.txt"
     [ -n "$(tail -c1 "$WORK/out.txt")" ] && echo
     exit 0
   fi
   echo "$PROG: $p unavailable -> $reason" >&2
-  SUMMARY="$SUMMARY  - $p ($m${effort:+ $effort}): $reason
+  SUMMARY="$SUMMARY  - $p (${m:-default}${effort:+ $effort}): $reason
 "
 done
 

@@ -175,8 +175,106 @@ class FallbackTests(IsolatedTestCase):
         result = self.fallback("command-code,codex")
         self.assertIn("provider=codex", result.stdout)
 
+    def run_one(self, entry, mode):
+        if self.log.exists():
+            self.log.unlink()
+        self.configure(**{entry.split(":")[0]: {"writes": {"src/result.txt": "done"}} if mode == "implement" else {}})
+        result = self.fallback(entry, mode=mode, surfaces="src" if mode == "implement" else None)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout.splitlines()[0], self.calls()[0]
+
+    def pairs(self, call):
+        return list(zip(call["args"], call["args"][1:]))
+
+    def test_opencode_gets_model_variant_and_deny_rules_for_each_mode(self):
+        _, call = self.run_one("opencode:opencode-go/deepseek-v4.1-flash@high", "readonly")
+        for pair in (("-m", "opencode-go/deepseek-v4.1-flash"), ("--variant", "high"), ("--agent", "plan")):
+            self.assertIn(pair, self.pairs(call))
+        self.assertNotIn("--auto", call["args"])
+        self.assertEqual(call["permission"], {"edit": "deny", "bash": "deny", "task": "deny"})
+        _, call = self.run_one("opencode", "implement")
+        self.assertIn(("--agent", "build"), self.pairs(call))
+        self.assertIn("--auto", call["args"])
+        self.assertNotIn("-m", call["args"])
+        self.assertEqual(call["permission"]["bash"]["git push*"], "deny")
+
+    def test_pi_only_gets_reading_tools_when_readonly(self):
+        _, call = self.run_one("pi:ollama/qwen2.5-coder:7b@low", "readonly")
+        for pair in (("--model", "ollama/qwen2.5-coder:7b"), ("--thinking", "low"), ("--tools", "read,grep,find,ls")):
+            self.assertIn(pair, self.pairs(call))
+        self.assertIn("--no-mcp", call["args"])
+        _, call = self.run_one("pi:deepseek/deepseek-flash@high", "implement")
+        self.assertNotIn("--tools", call["args"])
+
+    def test_copilot_denies_writing_when_readonly_and_commits_when_not(self):
+        _, call = self.run_one("copilot:gpt-test@high", "readonly")
+        self.assertIn(("--reasoning-effort", "high"), self.pairs(call))
+        self.assertIn("--deny-tool=write", call["args"])
+        self.assertIn("--deny-tool=shell", call["args"])
+        self.assertNotIn("--allow-all-tools", call["args"])
+        _, call = self.run_one("copilot:auto@default", "implement")
+        self.assertIn("--allow-all-tools", call["args"])
+        self.assertIn("--deny-tool=shell(git push)", call["args"])
+        self.assertNotIn("--reasoning-effort", call["args"])
+
+    def test_dsh_gets_its_model_in_a_patch_and_a_sandbox_for_each_mode(self):
+        first, call = self.run_one("dsh:deepseek-v4-pro@max", "readonly")
+        self.assertIn("model=deepseek-v4-pro", first)
+        self.assertIn(("--permission-mode", "read-only"), self.pairs(call))
+        self.assertIn('model: "deepseek-v4-pro"\n    reasoningEffort: max\n', call["patch"])
+        _, call = self.run_one("dsh", "implement")
+        self.assertIn(("--permission-mode", "workspace-write"), self.pairs(call))
+        self.assertNotIn("reasoningEffort", call["patch"])
+
+    def test_a_cli_without_a_model_uses_its_own_default(self):
+        first, call = self.run_one("pi", "readonly")
+        self.assertIn("model=default", first)
+        self.assertNotIn("--model", call["args"])
+
+    def test_model_not_available_is_named_in_the_report(self):
+        self.configure(copilot={"exit": 1, "output": "", "error": 'Execution failed: Model "nope" is not available.\n'})
+        result = self.fallback("copilot:nope@default,codex")
+        self.assertIn("[model unavailable]", result.stderr)
+
+    def test_catalog_lists_opencode_pi_copilot_and_dsh_models(self):
+        for name in ("claude", "codex", "grok", "agy", "command-code"):
+            (self.fake_bin / name).unlink()
+        self.env["AI_CATALOG_WAIT"] = "0"
+        models = [
+            ("opencode", "free-one", {}, 0),
+            ("opencode-go", "paid-one", {"low": {}, "high": {}}, 1),
+        ]
+        listing = "".join(
+            f"{provider}/{name}\n" + json.dumps(
+                {"id": name, "providerID": provider, "variants": variants, "cost": {"input": cost, "output": cost}},
+                indent=2) + "\n"
+            for provider, name, variants, cost in models)
+        pi = json.dumps({"command": "get_available_models", "data": {"models": [
+            {"provider": "a", "id": "thinks", "reasoning": True,
+             "thinkingLevelMap": {"minimal": None, "medium": None, "max": "max"}},
+            {"provider": "b", "id": "plain", "reasoning": False},
+        ]}})
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "result": {
+            "auto": {"tiers": [{"status": {"enabled": True}}]},
+            "models": [{"id": "gpt-x", "supportedReasoningEfforts": ["low", "high"]},
+                       {"id": "off", "policy": {"state": "disabled"}}]}})
+        self.configure(opencode={"output": listing}, pi={"output": pi + "\n"},
+                       copilot={"output": f"Content-Length: {len(body)}\r\n\r\n{body}"})
+        result = self.run_command(["bash", ROOT / "bin/ai-fallback", "--list-models"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "dsh\tdeepseek-flash\toff,low,high,max",
+            "dsh\tdeepseek-v4-pro\toff,low,high,max",
+            "opencode\topencode/free-one\t-\tfree",
+            "opencode\topencode-go/paid-one\tlow,high",
+            "pi\ta/thinks\toff,low,high,max",
+            "pi\tb/plain\t-",
+            "copilot\tauto\t-",
+            "copilot\tgpt-x\tlow,high",
+        ])
+
     def test_catalog_lists_command_code_models_with_efforts_and_lowest_plan(self):
-        for name in ("claude", "codex", "grok", "agy"):
+        for name in ("claude", "codex", "grok", "agy", "opencode", "pi", "copilot", "dsh"):
             (self.fake_bin / name).unlink()
         folder = self.home / ".commandcode/cache/model-catalog/v1"
         folder.mkdir(parents=True)

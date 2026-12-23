@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Show how much quota each installed agent has left, as its own CLI reports it.
 
-Nothing is sent to a model and no credential is read. Claude, Codex and Antigravity
-answer a command. Grok and Command Code only show it on their /usage screen, so that
+Nothing is sent to a model and no credential is read. Claude, Codex, Antigravity
+and Copilot answer a command. Grok and Command Code only show it on their /usage screen, so that
 screen is opened in a hidden terminal (not available on Windows).
 """
 import argparse
@@ -104,6 +104,39 @@ def antigravity(binary):
         for bucket in group["buckets"] if "remaining_fraction" in bucket] for group in groups}
 
 
+def copilot(binary):
+    server = subprocess.Popen([binary, "--headless", "--stdio", "--no-auto-update", "--log-level", "none"],
+                              cwd=folder(), env=environment(), stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    timer = threading.Timer(TIMEOUT, server.kill)
+    timer.start()
+    try:
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "account.getQuota", "params": {}}).encode()
+        server.stdin.write(b"Content-Length: %d\r\n\r\n" % len(body) + body)
+        server.stdin.flush()
+        length = 0
+        for line in iter(server.stdout.readline, b""):
+            if line.lower().startswith(b"content-length:"):
+                length = int(line.split(b":")[1])
+            elif not line.strip() and length:
+                answer = json.loads(server.stdout.read(length))
+                length = 0
+                if answer.get("id") == 1:
+                    break
+        else:
+            raise Unreadable("no answer from copilot")
+    finally:
+        timer.cancel()
+        server.kill()
+        server.wait()
+    if "result" not in answer:
+        raise Unreadable(answer.get("error", {}).get("message", "no limits reported"))
+    return {"": [
+        ("month", float(quota["remainingPercentage"]),
+         local_time(datetime.fromisoformat(quota["resetDate"].replace("Z", "+00:00"))) if quota.get("resetDate") else "")
+        for quota in answer["result"]["quotaSnapshots"].values() if not quota.get("isUnlimitedEntitlement")]}
+
+
 def screen(command, complete):
     """Type /usage in a full-screen CLI and return what it draws, as plain text."""
     if os.name == "nt":
@@ -189,7 +222,8 @@ def command_code(binary):
 
 
 AGENTS = {"claude": ("claude", claude), "codex": ("codex", codex), "grok": ("grok", grok),
-          "antigravity": ("agy", antigravity), "command-code": ("command-code", command_code)}
+          "antigravity": ("agy", antigravity), "command-code": ("command-code", command_code),
+          "copilot": ("copilot", copilot)}
 
 
 def status(windows):

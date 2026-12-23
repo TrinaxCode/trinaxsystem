@@ -38,6 +38,19 @@ print(json.dumps({"command": {"data": {"groups": [
         {"window": "5h", "remaining_fraction": 0.05, "reset_time": "2026-12-14T14:20:19Z"}]},
     {"name": "Claude and GPT models", "buckets": [{"window": "weekly", "remaining_fraction": 1}]}]}}}))
 '''
+COPILOT = r'''
+import json, sys
+assert "--headless" in sys.argv
+length = int(sys.stdin.buffer.readline().split(b":")[1])
+sys.stdin.buffer.readline()
+message = json.loads(sys.stdin.buffer.read(length))
+assert message["method"] == "account.getQuota"
+body = json.dumps({"id": message["id"], "result": {"quotaSnapshots": {
+    "chat": {"isUnlimitedEntitlement": True, "remainingPercentage": 100},
+    "premium_interactions": {"isUnlimitedEntitlement": False, "remainingPercentage": 25.5,
+                             "resetDate": "2027-01-01T00:00:00.000Z"}}}}).encode()
+sys.stdout.buffer.write(b"Content-Length: %d\r\n\r\n" % len(body) + body)
+'''
 # Full-screen programs: they need a terminal, draw with escape codes and start slowly.
 SCREEN = r'''
 import os, sys, time, tty
@@ -100,6 +113,13 @@ class QuotaTests(IsolatedTestCase):
         output = self.quota()
         self.assertIn("| LOW |", self.line(output, "antigravity (Gemini Models) |"))
         self.assertIn("| ok |", self.line(output, "antigravity (Claude and GPT models) |"))
+
+    def test_copilot_reports_only_the_limit_it_really_has(self):
+        self.executable("copilot", COPILOT)
+        line = self.line(self.quota(), "copilot |")
+        self.assertIn("| tight |", line)
+        self.assertIn("month 26% left, resets", line)
+        self.assertNotIn("100%", line)
 
     @unittest.skipIf(os.name == "nt", "needs a pseudo-terminal")
     def test_grok_is_read_from_its_usage_screen(self):

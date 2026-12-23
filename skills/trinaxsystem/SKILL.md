@@ -36,7 +36,7 @@ Then send one message that has, in this order:
 2. The task list, one line each.
 3. One question: which agents to use. Each is an exact triple such as `codex · gpt-6.2-sol · medium`, and the user can pick several. Recommend the saved team when all of it is available; otherwise the default team in routing. Next to each agent show what it has left in its tightest window, and do not recommend one that is `LOW`: say when it resets. Use the runtime's question tool with multiple choice, or numbered plain text. Say that they can type any other triple.
 
-Wait for the answer. Resolve shorthand against the catalog ("sol 6.2 en medio" is `codex · gpt-6.2-sol · medium`). Ask again only about a triple that is ambiguous or not in the catalog. Agents the user already named when invoking the skill count as the answer: still say the number.
+Wait for the answer. Resolve shorthand against the catalog ("sol 6.2 en medio" is `codex · gpt-6.2-sol · medium`). Ask again only about a triple that is ambiguous or not in the catalog. A model whose efforts are `-` takes `default`. Agents the user already named when invoking the skill count as the answer: still say the number.
 
 ### 3. Assign
 

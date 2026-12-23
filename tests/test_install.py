@@ -45,7 +45,7 @@ class InstallTests(IsolatedTestCase):
         self.assertTrue(os.access(binary, os.X_OK))
         for source in (ROOT / "agents/claude").glob("*.md"):
             self.assertEqual((self.home / ".claude/agents" / source.name).read_bytes(), source.read_bytes())
-        for text in ("claude", "codex", "grok", "agy", "command-code", "/trinaxsystem", "PATH", ".agents/skills"):
+        for text in ("claude", "codex", "grok", "agy", "command-code", "opencode", "pi", "copilot", "dsh", "/trinaxsystem", "PATH", ".agents/skills"):
             self.assertIn(text, result.stdout + result.stderr)
         self.assertEqual(self.calls(), [])
 

@@ -9,7 +9,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDERS = ("claude", "codex", "grok", "agy", "command-code")
+PROVIDERS = ("claude", "codex", "grok", "agy", "command-code", "opencode", "pi", "copilot", "dsh")
 FAKE_CLI = r'''
 import json
 import os
@@ -26,7 +26,12 @@ elif name == "grok":
 else:
     prompt = sys.stdin.read()
 with open(os.environ["FAKE_LOG"], "a") as handle:
-    handle.write(json.dumps({"cli": name, "args": args, "prompt": prompt}) + "\n")
+    call = {"cli": name, "args": args, "prompt": prompt}
+    if name == "opencode":
+        call["permission"] = json.loads(os.environ.get("OPENCODE_PERMISSION", "null"))
+    if "--patch" in args:
+        call["patch"] = Path(args[args.index("--patch") + 1]).read_text()
+    handle.write(json.dumps(call) + "\n")
 config = json.loads(Path(os.environ["FAKE_CONFIG"]).read_text()).get(name, {})
 for filename, content in config.get("writes", {}).items():
     path = Path(filename)

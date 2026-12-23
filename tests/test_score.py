@@ -53,6 +53,10 @@ class ScoreTests(IsolatedTestCase):
         self.assertIn("Last confirmed team (" + saved["date"] + "):", shown.stdout)
         self.assertEqual(shown.stdout.splitlines()[1:], ["  " + name for name in names])
 
+    def test_model_with_a_colon_and_no_effort_of_its_own_is_accepted(self):
+        result = self.score("team", "--set", "pi:ollama/qwen2.5-coder:7b@default")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_team_duplicates_are_removed_in_first_seen_order(self):
         other = "grok:test-model@low"
         self.assert_ok(self.score("team", "--set", TRIPLE, other, TRIPLE, other))

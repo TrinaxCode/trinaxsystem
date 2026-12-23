@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 UNIT_ROLES = ("implementation", "high-risk")
-TRIPLE = re.compile(r"^[a-z][\w-]*:[\w.\-/]+@[a-z]+$")
+TRIPLE = re.compile(r"^[a-z][\w-]*:[\w.:\-/]+@[a-z]+$")
 MIN_UNITS = 5
 
 
