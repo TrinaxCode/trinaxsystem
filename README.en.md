@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>One AI agent leads. The others build.</strong><br>
-  Open the coding agent you prefer and type <code>/trinaxsystem</code> with your request. That agent splits the work, asks you which agents to use, hands out the tasks to Claude Code, Codex, Grok, Antigravity and Command Code, checks the result and makes the commits.
+  Open the coding agent you prefer and type <code>/trinaxsystem</code> with your request. That agent splits the work, asks you which agents to use, hands out the tasks to Claude Code, Codex, Grok, Antigravity, Command Code, OpenCode, Pi, Copilot and DeepSeek Harness, checks the result and makes the commits.
 </p>
 
 <h3 align="center"><a href="#install">Install</a> &nbsp;|&nbsp; <a href="https://trinaxcode.github.io/trinaxsystem/en/">Project page</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/OOWUQ5Q3-y8">37-second video</a></h3>
@@ -109,7 +109,7 @@ It uses the Git Bash that comes with Git for Windows; you need neither WSL nor a
 
 ### Everywhere
 
-You need at least one of these CLIs with your own account: Claude Code, Codex, Grok, Antigravity or Command Code. Command Code gives you DeepSeek and other open models; the catalog says which plan each one needs. DeepSeek Harness can lead too: it reads the skill from `~/.agents/skills`, and the installer tells you so.
+You need at least one of these CLIs with your own account: Claude Code, Codex, Grok, Antigravity, Command Code, OpenCode, Pi, GitHub Copilot CLI or DeepSeek Harness. Command Code, OpenCode and Pi give you DeepSeek and other open models, even local or free ones depending on your setup. Any of them can lead and can also do the work.
 
 Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
 
@@ -117,7 +117,7 @@ Anything the installer replaces is kept in `~/.trinaxsystem-backup/`.
 
 **The agents that write code run commands on your computer without asking.** That is what lets them work alone, and it is also the main risk:
 
-- Codex is limited to the project folder. Claude, Grok, Antigravity and Command Code are **not**, and Claude runs with its hooks disabled.
+- Codex and DeepSeek Harness are limited to the project folder, and Copilot only touches files in it, though its commands have no such limit. Claude, Grok, Antigravity, Command Code, OpenCode and Pi are **not** limited, and Claude runs with its hooks disabled.
 - Malicious text inside a repository, a web page or a dependency could make them run something.
 - Their instructions forbid commits, pushes and deletions, but an instruction is not a technical barrier.
 

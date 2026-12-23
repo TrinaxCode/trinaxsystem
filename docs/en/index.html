@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>trinaxsystem: run Claude Code, Codex and Grok as one team</title>
-  <meta name="description" content="Free, open source skill to orchestrate multiple AI coding agents: Claude Code, Codex, Grok and Antigravity. One leads, the others build, a rival reviews.">
+  <meta name="description" content="Free, open source skill to orchestrate multiple AI coding agents: Claude Code, Codex, Grok, Antigravity, OpenCode and Pi. One leads, a rival reviews.">
   <meta name="theme-color" content="#0F0D29">
   <link rel="canonical" href="https://trinaxcode.github.io/trinaxsystem/en/">
   <link rel="alternate" hreflang="es" href="https://trinaxcode.github.io/trinaxsystem/">
@@ -52,7 +52,7 @@
       "@type": "SoftwareApplication",
       "@id": "https://trinaxcode.github.io/trinaxsystem/#app",
       "name": "trinaxsystem",
-      "description": "Free, open source skill to orchestrate multiple AI coding agents: Claude Code, Codex, Grok and Antigravity. One leads, the others build, a rival reviews.",
+      "description": "Free, open source skill to orchestrate multiple AI coding agents: Claude Code, Codex, Grok, Antigravity, OpenCode and Pi. One leads, a rival reviews.",
       "url": "https://trinaxcode.github.io/trinaxsystem/en/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
@@ -116,7 +116,7 @@
       </div>
       <div class="hero-text">
         <h1 id="titulo"><span>One agent</span> <span>leads.</span> <span>The others</span> <span>build.</span></h1>
-        <p class="lead">Type what you need in the agent you already use. It splits the work between Claude Code, Codex, Grok, Antigravity and Command Code, and accepts nothing without a review.</p>
+        <p class="lead">Type what you need in the agent you already use. It splits the work between Claude Code, Codex, Grok, Antigravity, OpenCode, Pi and more, and accepts nothing without a review.</p>
         <div class="actions">
           <a class="button" href="#install" id="hero-install">Install free</a>
           <a class="button quiet" href="#run-recording">Watch it work</a>
@@ -225,7 +225,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><but
         <p class="then">It works best with <a href="https://github.com/stablyai/orca">Orca</a>: each parallel task works in its own worktree. It also works without Orca.</p>
         <div class="notes">
           <div class="warn"><h3>Before you install</h3><p>The agents that write code run commands on your computer without asking. Use it on projects you trust and read the <a href="https://github.com/TrinaxCode/trinaxsystem/blob/main/README.en.md#read-this-first-security">security section of the README</a>.</p></div>
-          <div><h3>Use your own accounts</h3><p>You need at least one: Claude Code, Codex, Grok, Antigravity or Command Code (DeepSeek and other open models). DeepSeek Harness can lead too: it reads the skill from ~/.agents/skills. trinaxsystem is free, but each agent spends the quota of your plan. Before assigning work it checks how much each one has left and spares the one that is running out.</p></div>
+          <div><h3>Use your own accounts</h3><p>You need at least one: Claude Code, Codex, Grok, Antigravity, Command Code, OpenCode, Pi, GitHub Copilot CLI or DeepSeek Harness. trinaxsystem is free, but each agent spends the quota of your plan. Before assigning work it checks how much each one has left, when its program reports it, and spares the one that is running out.</p></div>
         </div>
       </div>
     </section>
@@ -251,7 +251,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><but
         <div class="answers">
           <div><h3>Does it work better with Orca?</h3><p>Yes. In <a href="https://github.com/stablyai/orca">Orca</a> each parallel task works in its own worktree and the lead merges them one at a time, so two agents never write in the same folder. Without Orca it uses <code>ai-fallback</code> and the agents share the folder.</p></div>
           <div><h3>Where is the code?</h3><p>On <a href="https://github.com/TrinaxCode/trinaxsystem">GitHub</a>, under the MIT license.</p></div>
-          <div><h3>What is trinaxsystem?</h3><p>An open source skill to orchestrate AI coding agents. The agent you open becomes the lead of the others: Claude Code, Codex, Grok, Antigravity and Command Code.</p></div>
+          <div><h3>What is trinaxsystem?</h3><p>An open source skill to orchestrate AI coding agents. The agent you open becomes the lead of the others: Claude Code, Codex, Grok, Antigravity, Command Code, OpenCode, Pi, GitHub Copilot CLI and DeepSeek Harness.</p></div>
           <div><h3>Do I need all four agents?</h3><p>No. It works with one. For another agent to take over, or for a different company to review the code, you need at least two.</p></div>
           <div><h3>How is it different from Claude Code agent teams?</h3><p>Claude Code agent teams coordinate several Claude sessions. trinaxsystem combines agents from different vendors, and whoever writes the code is not the one who approves it.</p></div>
           <div><h3>What happens when an agent runs out of quota?</h3><p>The standby that was already assigned gets the task and continues from the files that were left. Only agents you picked can step in.</p></div>

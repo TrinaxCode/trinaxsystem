@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>trinaxsystem: coordina Claude Code, Codex y Grok en equipo</title>
-  <meta name="description" content="Skill gratis y de código abierto para orquestar varios agentes de IA que programan: Claude Code, Codex, Grok y Antigravity. Uno dirige y otro revisa.">
+  <meta name="description" content="Skill gratis y de código abierto para orquestar varios agentes de IA que programan: Claude Code, Codex, Grok, Antigravity, OpenCode y Pi. Uno dirige y otro revisa.">
   <meta name="theme-color" content="#0F0D29">
   <link rel="canonical" href="https://trinaxcode.github.io/trinaxsystem/">
   <link rel="alternate" hreflang="es" href="https://trinaxcode.github.io/trinaxsystem/">
@@ -52,7 +52,7 @@
       "@type": "SoftwareApplication",
       "@id": "https://trinaxcode.github.io/trinaxsystem/#app",
       "name": "trinaxsystem",
-      "description": "Skill gratis y de código abierto para orquestar varios agentes de IA que programan: Claude Code, Codex, Grok y Antigravity. Uno dirige y otro revisa.",
+      "description": "Skill gratis y de código abierto para orquestar varios agentes de IA que programan: Claude Code, Codex, Grok, Antigravity, OpenCode y Pi. Uno dirige y otro revisa.",
       "url": "https://trinaxcode.github.io/trinaxsystem/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
@@ -116,7 +116,7 @@
       </div>
       <div class="hero-text">
         <h1 id="titulo"><span>Un agente</span> <span>dirige.</span> <span>Los demás</span> <span>construyen.</span></h1>
-        <p class="lead">Escribes lo que necesitas en tu agente de siempre. Él reparte el trabajo entre Claude Code, Codex, Grok, Antigravity y Command Code, y no da nada por bueno sin revisarlo.</p>
+        <p class="lead">Escribes lo que necesitas en tu agente de siempre. Él reparte el trabajo entre Claude Code, Codex, Grok, Antigravity, OpenCode, Pi y otros, y no da nada por bueno sin revisarlo.</p>
         <div class="actions">
           <a class="button" href="#instalar" id="hero-install">Instalar gratis</a>
           <a class="button quiet" href="#corrida">Verlo trabajar</a>
@@ -225,7 +225,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><but
         <p class="then">Funciona mejor con <a href="https://github.com/stablyai/orca">Orca</a>: cada tarea paralela trabaja en su propio worktree. Sin Orca también funciona.</p>
         <div class="notes">
           <div class="warn"><h3>Antes de instalar</h3><p>Los agentes que escriben código ejecutan comandos en tu computadora sin pedir permiso. Úsalo en proyectos en los que confías y lee la <a href="https://github.com/TrinaxCode/trinaxsystem#antes-de-usarlo-seguridad">sección de seguridad del README</a>.</p></div>
-          <div><h3>Usa tus propias cuentas</h3><p>Necesitas al menos uno: Claude Code, Codex, Grok, Antigravity o Command Code (DeepSeek y otros modelos abiertos). DeepSeek Harness también puede dirigir: lee la skill desde ~/.agents/skills. trinaxsystem es gratis, pero cada agente gasta la cuota de tu plan. Antes de repartir mira cuánta le queda a cada uno y cuida al que está por agotarse.</p></div>
+          <div><h3>Usa tus propias cuentas</h3><p>Necesitas al menos uno: Claude Code, Codex, Grok, Antigravity, Command Code, OpenCode, Pi, GitHub Copilot CLI o DeepSeek Harness. trinaxsystem es gratis, pero cada agente gasta la cuota de tu plan. Antes de repartir mira cuánta le queda a cada uno, cuando el programa lo informa, y cuida al que está por agotarse.</p></div>
         </div>
       </div>
     </section>
@@ -251,7 +251,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -AddToPath</code></pre><but
         <div class="answers">
           <div><h3>¿Funciona mejor con Orca?</h3><p>Sí. En <a href="https://github.com/stablyai/orca">Orca</a> cada tarea paralela trabaja en su propio worktree y el director las une de a una, así que dos agentes nunca escriben en la misma carpeta. Sin Orca usa <code>ai-fallback</code> y los agentes comparten la carpeta.</p></div>
           <div><h3>¿Dónde está el código?</h3><p>En <a href="https://github.com/TrinaxCode/trinaxsystem">GitHub</a>, con licencia MIT.</p></div>
-          <div><h3>¿Qué es trinaxsystem?</h3><p>Una skill de código abierto para orquestar agentes de IA que programan. El agente que abres pasa a dirigir a los demás: Claude Code, Codex, Grok, Antigravity y Command Code.</p></div>
+          <div><h3>¿Qué es trinaxsystem?</h3><p>Una skill de código abierto para orquestar agentes de IA que programan. El agente que abres pasa a dirigir a los demás: Claude Code, Codex, Grok, Antigravity, Command Code, OpenCode, Pi, GitHub Copilot CLI y DeepSeek Harness.</p></div>
           <div><h3>¿Necesito tener los cuatro agentes?</h3><p>No. Funciona con uno. Para que otro retome el trabajo o lo revise una empresa distinta, necesitas al menos dos.</p></div>
           <div><h3>¿En qué se diferencia de los equipos de agentes de Claude Code?</h3><p>Los equipos de Claude Code coordinan varias sesiones de Claude. trinaxsystem junta agentes de distintos proveedores, y quien escribe el código no es quien lo aprueba.</p></div>
           <div><h3>¿Qué pasa si un agente se queda sin cuota?</h3><p>El suplente que ya estaba asignado recibe la tarea y sigue desde los archivos que quedaron. Solo entran agentes que tú elegiste.</p></div>
