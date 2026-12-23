@@ -194,7 +194,10 @@ class FallbackTests(IsolatedTestCase):
         self.assertEqual(call["no_project_config"], "1")
         rules = call["config"]["agent"]["trinax-readonly"]["permission"]
         self.assertEqual(rules.pop("*"), "deny")
-        self.assertEqual(rules, {"read": "allow", "grep": "allow", "glob": "allow", "list": "allow"})
+        read = rules.pop("read")
+        self.assertEqual(list(read.items()), [("*", "allow"), ("*.env", "deny"), ("*.env.*", "deny"),
+                                              ("*.env.example", "allow")])  # the last match wins
+        self.assertEqual(rules, {"glob": "allow", "list": "allow"})
 
     def test_opencode_writer_builds_and_is_denied_commits(self):
         _, call = self.run_one("opencode", "implement")

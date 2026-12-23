@@ -356,9 +356,10 @@ run_provider() { # $1 provider, $2 model, $3 effort; writes out.txt and err.txt;
           <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt"
       else
         # A project can override permissions and load plugins: leave its config
-        # out, and run an agent of our own that may only read.
+        # out, and run an agent of our own that may only read. Secret files stay
+        # closed, and so does grep, which would print their lines.
         OPENCODE_DISABLE_PROJECT_CONFIG=1 \
-          OPENCODE_CONFIG_CONTENT='{"agent":{"trinax-readonly":{"mode":"primary","permission":{"*":"deny","read":"allow","grep":"allow","glob":"allow","list":"allow"}}}}' \
+          OPENCODE_CONFIG_CONTENT='{"agent":{"trinax-readonly":{"mode":"primary","permission":{"*":"deny","read":{"*":"allow","*.env":"deny","*.env.*":"deny","*.env.example":"allow"},"glob":"allow","list":"allow"}}}}' \
           timeout --kill-after=30 "$TIMEOUT" opencode run ${m:+-m "$m"} ${e:+--variant "$e"} --agent trinax-readonly \
           <"$WORK/prompt.txt" >"$WORK/out.txt" 2>"$WORK/err.txt"
       fi ;;
